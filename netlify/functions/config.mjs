@@ -74,7 +74,11 @@ export default async (req) => {
       return json({ ok: true, empty: false, config: sanitizeForPublic(saved) }, 200);
     } catch (err) {
       return json(
-        { ok: false, error: 'Gagal membaca konfigurasi dari Netlify Blobs.' },
+        {
+          ok: false,
+          error: 'Gagal membaca konfigurasi dari Netlify Blobs.',
+          detail: String(err?.message || err)
+        },
         500
       );
     }

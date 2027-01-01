@@ -866,13 +866,15 @@
 
           <div class="field">
             <label for="adm-sync-endpoint">URL Endpoint Sinkronisasi Netlify Function (kosongkan jika mode Drag &amp; Drop)</label>
-            <input type="url" id="adm-sync-endpoint" placeholder="/.netlify/functions/config" />
+            <input type="text" id="adm-sync-endpoint" placeholder="/.netlify/functions/config" autocomplete="off" />
           </div>
 
           <div class="btn-row mt-2">
             <button class="btn btn-primary" id="btn-sync-push" type="button">Simpan ke Server Netlify</button>
             <button class="btn" id="btn-sync-pull" type="button">Muat Ulang dari Server / config.json</button>
+            <button class="btn" id="btn-sync-test" type="button">Cek Status Server</button>
           </div>
+          <div id="sync-status-box" class="banner hidden mt-2" style="margin-bottom:0; word-break:break-word; white-space:pre-wrap;"></div>
 
           <div class="divider"></div>
           <h3 style="font-size:14px; margin:0 0 6px;">Mode Drag &amp; Drop Netlify (Backup / Upload Manual)</h3>
@@ -1134,21 +1136,95 @@
         return { cfg: null, dirty: false };
       }
 
-      async function fetchJsonSafe(url, opts = {}, timeoutMs = 4000) {
+      async function fetchJsonSafe(url, opts = {}, timeoutMs = 8000) {
         const ctrl = new AbortController();
         const tid = setTimeout(() => ctrl.abort(), timeoutMs);
         try {
           const res = await fetch(url, { ...opts, signal: ctrl.signal, cache: 'no-store' });
           const ctype = res.headers.get('content-type') || '';
-          if (!res.ok) return { ok: false, status: res.status, data: null };
-          if (!ctype.includes('application/json')) return { ok: false, status: res.status, data: null, notJson: true };
-          const data = await res.json();
+          let text = '';
+          let data = null;
+          let isJson = ctype.includes('application/json');
+          try {
+            text = await res.text();
+            if (isJson || text.trim().startsWith('{') || text.trim().startsWith('[')) {
+              data = JSON.parse(text);
+              isJson = true;
+            }
+          } catch {
+            data = null;
+          }
+          if (!res.ok) {
+            return {
+              ok: false,
+              status: res.status,
+              data,
+              notJson: !isJson,
+              rawText: !isJson ? text.slice(0, 180) : ''
+            };
+          }
+          if (!isJson || data === null) {
+            return { ok: false, status: res.status, data: null, notJson: true, rawText: text.slice(0, 180) };
+          }
           return { ok: true, status: res.status, data };
-        } catch {
-          return { ok: false, status: 0, data: null };
+        } catch (err) {
+          const isAbort = err && err.name === 'AbortError';
+          return {
+            ok: false,
+            status: 0,
+            data: null,
+            timeout: isAbort,
+            errMsg: isAbort ? 'Waktu koneksi habis (timeout).' : String(err?.message || err)
+          };
         } finally {
           clearTimeout(tid);
         }
+      }
+
+      function showSyncStatus(msg, isOk = false) {
+        const box = $('sync-status-box');
+        if (!box) return;
+        box.textContent = msg;
+        box.className = 'banner mt-2' + (isOk ? ' info' : '');
+        box.style.marginBottom = '0';
+        box.style.wordBreak = 'break-word';
+        box.style.whiteSpace = 'pre-wrap';
+        if (!isOk) {
+          box.style.background = '#fef2f2';
+          box.style.borderColor = '#fca5a5';
+          box.style.color = '#991b1b';
+        } else {
+          box.style.background = '';
+          box.style.borderColor = '';
+          box.style.color = '';
+        }
+      }
+
+      function describeSyncFailure(r, endpoint) {
+        const serverErr = r.data?.error ? String(r.data.error) : '';
+        const serverDetail = r.data?.detail ? `
+Detail: ${r.data.detail}` : '';
+        if (r.status === 404 || r.status === 405 || (r.notJson && r.status >= 200 && r.status < 400)) {
+          return `Endpoint tidak aktif (HTTP ${r.status || 'HTML'}). Pastikan situs di-deploy dari paket Full Sync via GitHub atau Netlify CLI, bukan Drag & Drop statis.
+Jika memakai Drag & Drop, gunakan tombol "Export config.json".`;
+        }
+        if (r.status === 401) {
+          return `Akses ditolak (HTTP 401): ${serverErr || 'PIN Admin tidak cocok dengan PIN di server / Environment Variable ADMIN_PIN.'}`;
+        }
+        if (r.status === 400) {
+          return `Permintaan ditolak (HTTP 400): ${serverErr || 'Data konfigurasi tidak valid.'}${serverDetail}`;
+        }
+        if (r.status >= 500) {
+          return `Error di server Netlify (HTTP ${r.status}): ${serverErr || 'Function gagal dijalankan atau Netlify Blobs bermasalah.'}${serverDetail}
+Cek: Dashboard Netlify > Logs > Functions > config.`;
+        }
+        if (r.status === 0) {
+          if (location.protocol === 'file:') {
+            return `Tidak bisa menghubungi ${endpoint} karena file dibuka secara lokal (file://). Buka dari alamat https Netlify.`;
+          }
+          return `Koneksi gagal ke ${endpoint}: ${r.errMsg || 'Periksa jaringan atau URL endpoint.'}`;
+        }
+        return `Gagal menyimpan (HTTP ${r.status}): ${serverErr || r.rawText || 'Kesalahan tidak diketahui.'}${serverDetail}`;
       }
 
       function isNewerConfig(candidate, current) {
@@ -1760,7 +1836,7 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
             body: JSON.stringify({ action: 'verify', pin })
-          }, 4000);
+          }, 8000);
           if (r.ok && r.data && r.data.ok) {
             serverReachable = true;
             sessionPin = pin;
@@ -1899,10 +1975,41 @@
         $('adm-template-preview').textContent = sample.text;
       }
 
+      async function testNetlifyServer() {
+        const endpoint = ($('adm-sync-endpoint').value || appConfig.syncEndpoint || '').trim();
+        if (!endpoint) {
+          showSyncStatus('URL endpoint masih kosong. Isi "/.netlify/functions/config" jika memakai paket Full Sync, atau gunakan "Export config.json" untuk mode Drag & Drop.', false);
+          return;
+        }
+        const btn = $('btn-sync-test');
+        btn.disabled = true;
+        btn.textContent = 'Mengecek...';
+        try {
+          const r = await fetchJsonSafe(endpoint, { method: 'GET' }, 12000);
+          if (r.ok && r.data && r.data.ok) {
+            serverReachable = true;
+            const info = r.data.empty
+              ? 'Server aktif & siap dipakai! Belum ada konfigurasi tersimpan di Netlify Blobs (akan dibuat saat Anda klik Simpan ke Server Netlify).'
+              : `Server aktif & terhubung ke Netlify Blobs! Versi di server: v${r.data.config?.version || 1}.`;
+            showSyncStatus(info, true);
+            showToast('Server Netlify aktif!', 'ok');
+          } else {
+            serverReachable = false;
+            showSyncStatus(describeSyncFailure(r, endpoint), false);
+            showToast('Endpoint server bermasalah. Lihat detail di kotak status.', 'err');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Cek Status Server';
+        }
+      }
+
       async function pushConfigToNetlify(newPin = '') {
         const endpoint = ($('adm-sync-endpoint').value || appConfig.syncEndpoint || '').trim();
         if (!endpoint) {
-          showToast('Endpoint kosong. Gunakan tombol Export config.json untuk mode Drag & Drop.', 'err');
+          const msg = 'Endpoint kosong. Gunakan tombol "Export config.json" untuk mode Drag & Drop.';
+          showSyncStatus(msg, false);
+          showToast(msg, 'err');
           return;
         }
         appConfig.syncEndpoint = endpoint;
@@ -1913,10 +2020,10 @@
           const payload = { config: appConfig, pin: sessionPin };
           if (newPin) payload.newPin = newPin;
           const r = await fetchJsonSafe(endpoint, {
-            method: 'PUT',
+            method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': sessionPin },
             body: JSON.stringify(payload)
-          }, 8000);
+          }, 15000);
           if (r.ok && r.data && r.data.ok) {
             serverReachable = true;
             if (newPin && !r.data.pinManagedByEnv) sessionPin = newPin;
@@ -1928,11 +2035,13 @@
             updateSyncUI();
             renderCategories();
             renderChecklist();
-            showToast(r.data.message || 'Konfigurasi tersimpan di server Netlify!', 'ok');
-          } else if (r.notJson || r.status === 404) {
-            showToast('Netlify Function belum aktif di site ini. Gunakan Export config.json atau deploy paket Full Sync.', 'err');
+            const okMsg = r.data.message || 'Konfigurasi tersimpan di server Netlify!';
+            showSyncStatus(`${okMsg} (Versi ${appConfig.version || 1})`, true);
+            showToast(okMsg, 'ok');
           } else {
-            showToast(r.data?.error || 'Gagal menyimpan ke server Netlify.', 'err');
+            const errMsg = describeSyncFailure(r, endpoint);
+            showSyncStatus(errMsg, false);
+            showToast(r.data?.error || `Gagal menyimpan (HTTP ${r.status || 'koneksi'}). Lihat detail di bawah tombol.`, 'err');
           }
         } finally {
           btn.disabled = false;
@@ -2152,6 +2261,7 @@
           appConfig.syncEndpoint = e.target.value.trim();
         });
         $('btn-sync-push').addEventListener('click', () => pushConfigToNetlify());
+        $('btn-sync-test').addEventListener('click', testNetlifyServer);
         $('btn-sync-pull').addEventListener('click', async () => {
           await loadConfigOnStartup(true);
           renderCategories();
