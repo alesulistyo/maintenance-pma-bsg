@@ -1,14 +1,14 @@
 {
   "appName": "Maintenance Tim Teknisi",
   "version": 1,
-  "updatedAt": "2027-01-01T00:00:00.000Z",
+  "updatedAt": "2027-01-01T11:47:00.000Z",
   "adminPin": "1234",
   "syncEndpoint": "/.netlify/functions/config",
   "defaultWaNumber": "",
   "mergeCompleteCategory": true,
   "detailMode": "all",
   "iconStyle": "emoji",
-  "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal} | Jam: {jam}\nLokasi: {lokasi}\nTeknisi: {teknisi}\nShift: {shift}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto",
+  "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal}\nLokasi: {lokasi}\nTeknisi: {teknisi}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto",
   "categories": [
     {
       "id": "manless",

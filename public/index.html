@@ -242,6 +242,17 @@
       display: grid; grid-template-columns: 1fr; gap: 11px;
     }
     @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .grid-identity {
+      display: grid; grid-template-columns: 1fr; gap: 11px;
+    }
+    @media (min-width: 560px) {
+      .grid-identity { grid-template-columns: 1fr 1fr; }
+      .grid-identity .field-date { grid-column: 1 / -1; }
+    }
+    @media (min-width: 680px) {
+      .grid-identity { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 175px; }
+      .grid-identity .field-date { grid-column: auto; }
+    }
     .field { display: flex; flex-direction: column; gap: 5px; }
     label {
       font-size: 12.5px;
@@ -448,10 +459,7 @@
       font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
     }
-    .photo-meta { padding: 7px; display: flex; flex-direction: column; gap: 4px; }
-    .photo-meta input {
-      padding: 6px 8px; font-size: 12px; border-radius: 7px;
-    }
+    .photo-meta { padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; }
     .photo-size { font-size: 11px; font-weight: 400; color: var(--text-subtle); }
 
     /* Buttons */
@@ -633,7 +641,7 @@
           </div>
           <button class="btn btn-sm" id="btn-reset-draft" type="button">Baru</button>
         </div>
-        <div class="grid-2">
+        <div class="grid-identity">
           <div class="field">
             <label for="inp-tech">Nama Teknisi <span class="req">*</span></label>
             <input type="text" id="inp-tech" placeholder="Mis. Budi / Tim A" autocomplete="name" />
@@ -642,24 +650,9 @@
             <label for="inp-location">Lokasi / Site <span class="req">*</span></label>
             <input type="text" id="inp-location" placeholder="Mis. Gedung A - Gate Utama" />
           </div>
-          <div class="field">
+          <div class="field field-date">
             <label for="inp-date">Tanggal</label>
             <input type="date" id="inp-date" />
-          </div>
-          <div class="grid-2" style="gap:8px; grid-template-columns: 1fr 1fr;">
-            <div class="field">
-              <label for="inp-time">Jam</label>
-              <input type="time" id="inp-time" />
-            </div>
-            <div class="field">
-              <label for="inp-shift">Shift</label>
-              <select id="inp-shift">
-                <option value="Pagi">Pagi</option>
-                <option value="Sore">Sore</option>
-                <option value="Malam">Malam</option>
-                <option value="Reguler">Reguler</option>
-              </select>
-            </div>
           </div>
         </div>
       </div>
@@ -952,11 +945,11 @@
         DIRTY: 'mnt_config_dirty_v2'
       };
 
-      const DEFAULT_CONFIG = {"appName": "Maintenance Tim Teknisi", "version": 1, "updatedAt": "2027-01-01T00:00:00.000Z", "adminPin": "1234", "syncEndpoint": "/.netlify/functions/config", "defaultWaNumber": "", "mergeCompleteCategory": true, "detailMode": "all", "iconStyle": "emoji", "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal} | Jam: {jam}\nLokasi: {lokasi}\nTeknisi: {teknisi}\nShift: {shift}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto", "categories": [{"id": "manless", "name": "Maintenance Manless", "shortName": "Manless", "description": "Kiosk tiket, scanner, printer, intercom & kamera manless", "items": ["Kondisi fisik & kebersihan bodi kiosk manless", "Tombol tiket / push button sentuh", "Printer thermal & auto cutter kertas", "Scanner barcode / QR / RFID reader", "Layar LCD / display & touchscreen", "Speaker, mikrofon & tombol intercom operator", "Kamera LPR / capture pengendara", "Kabel power, LAN, adaptor & UPS internal", "Ketersediaan stok kertas tiket thermal"]}, {"id": "pos", "name": "Maintenance POS", "shortName": "POS", "description": "Perangkat booth pos keluar, scanner, cash drawer & jaringan", "items": ["Kondisi fisik booth / meja pos & pencahayaan", "Printer struk / thermal POS", "Barcode scanner / reader QRIS & kartu", "Laci uang (cash drawer) & mekanisme pengunci", "Tombol kontrol manual buka/tutup palang", "Switch / hub jaringan LAN & kabel UTP", "Intercom / HT komunikasi pos ke pusat", "UPS / stabilizer & instalasi kelistrikan pos", "Kebersihan area pos & ventilasi perangkat"]}, {"id": "pc-server-kasir", "name": "Maintenance PC Server & Kasir", "shortName": "PC Server & Kasir", "description": "Kesehatan OS, database, jaringan, UPS & perangkat kasir", "items": ["Performa CPU/RAM, OS & ruang kosong HDD/SSD", "Status layanan aplikasi parkir & database server", "Backup data harian & pengecekan log transaksi", "Koneksi jaringan LAN/WAN, IP & akses remote", "Kebersihan casing, kipas & suhu PC / server", "Kondisi monitor, keyboard & mouse kasir", "Status UPS, baterai & kelistrikan rak server", "Sinkronisasi jam & tanggal sistem", "Kerapian kabel & keamanan akses ruangan server"]}, {"id": "barrier-gate", "name": "Maintenance Barrier Gate", "shortName": "Barrier Gate", "description": "Housing, palang, motor, loop detector & sensor anti-tabrak", "items": ["Kondisi fisik housing, kunci & cat barrier gate", "Kondisi palang (boom arm), reflektor & karet pelindung", "Motor penggerak, gearbox, per/pegas & suara operasi", "Sensor loop detector (in/out) & sensitivitas", "Sensor photocell / anti-tabrak (safety beam)", "Board controller, relay & terminal kabel", "Respon buka/tutup otomatis & tombol manual", "Lampu indikator LED pada palang / traffic light", "Kekencangan baut mounting & fondasi barrier gate"]}, {"id": "lengkap", "name": "Maintenance Lengkap", "shortName": "Lengkap", "description": "Pemeriksaan menyeluruh semua unit (otomatis gabungan 4 kategori)", "items": ["Pengecekan menyeluruh kesiapan operasional seluruh perangkat", "Uji simulasi kendaraan masuk hingga keluar (end-to-end)", "Pengecekan kerapian kabel & instalasi listrik utama"]}]};
+      const DEFAULT_CONFIG = {"appName": "Maintenance Tim Teknisi", "version": 1, "updatedAt": "2027-01-01T11:47:00.000Z", "adminPin": "1234", "syncEndpoint": "/.netlify/functions/config", "defaultWaNumber": "", "mergeCompleteCategory": true, "detailMode": "all", "iconStyle": "emoji", "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal}\nLokasi: {lokasi}\nTeknisi: {teknisi}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto", "categories": [{"id": "manless", "name": "Maintenance Manless", "shortName": "Manless", "description": "Kiosk tiket, scanner, printer, intercom & kamera manless", "items": ["Kondisi fisik & kebersihan bodi kiosk manless", "Tombol tiket / push button sentuh", "Printer thermal & auto cutter kertas", "Scanner barcode / QR / RFID reader", "Layar LCD / display & touchscreen", "Speaker, mikrofon & tombol intercom operator", "Kamera LPR / capture pengendara", "Kabel power, LAN, adaptor & UPS internal", "Ketersediaan stok kertas tiket thermal"]}, {"id": "pos", "name": "Maintenance POS", "shortName": "POS", "description": "Perangkat booth pos keluar, scanner, cash drawer & jaringan", "items": ["Kondisi fisik booth / meja pos & pencahayaan", "Printer struk / thermal POS", "Barcode scanner / reader QRIS & kartu", "Laci uang (cash drawer) & mekanisme pengunci", "Tombol kontrol manual buka/tutup palang", "Switch / hub jaringan LAN & kabel UTP", "Intercom / HT komunikasi pos ke pusat", "UPS / stabilizer & instalasi kelistrikan pos", "Kebersihan area pos & ventilasi perangkat"]}, {"id": "pc-server-kasir", "name": "Maintenance PC Server & Kasir", "shortName": "PC Server & Kasir", "description": "Kesehatan OS, database, jaringan, UPS & perangkat kasir", "items": ["Performa CPU/RAM, OS & ruang kosong HDD/SSD", "Status layanan aplikasi parkir & database server", "Backup data harian & pengecekan log transaksi", "Koneksi jaringan LAN/WAN, IP & akses remote", "Kebersihan casing, kipas & suhu PC / server", "Kondisi monitor, keyboard & mouse kasir", "Status UPS, baterai & kelistrikan rak server", "Sinkronisasi jam & tanggal sistem", "Kerapian kabel & keamanan akses ruangan server"]}, {"id": "barrier-gate", "name": "Maintenance Barrier Gate", "shortName": "Barrier Gate", "description": "Housing, palang, motor, loop detector & sensor anti-tabrak", "items": ["Kondisi fisik housing, kunci & cat barrier gate", "Kondisi palang (boom arm), reflektor & karet pelindung", "Motor penggerak, gearbox, per/pegas & suara operasi", "Sensor loop detector (in/out) & sensitivitas", "Sensor photocell / anti-tabrak (safety beam)", "Board controller, relay & terminal kabel", "Respon buka/tutup otomatis & tombol manual", "Lampu indikator LED pada palang / traffic light", "Kekencangan baut mounting & fondasi barrier gate"]}, {"id": "lengkap", "name": "Maintenance Lengkap", "shortName": "Lengkap", "description": "Pemeriksaan menyeluruh semua unit (otomatis gabungan 4 kategori)", "items": ["Pengecekan menyeluruh kesiapan operasional seluruh perangkat", "Uji simulasi kendaraan masuk hingga keluar (end-to-end)", "Pengecekan kerapian kabel & instalasi listrik utama"]}]};
 
       const TEMPLATE_VARS = [
-        '{judul_laporan}', '{kategori}', '{tanggal}', '{jam}',
-        '{lokasi}', '{teknisi}', '{shift}',
+        '{judul_laporan}', '{kategori}', '{tanggal}',
+        '{lokasi}', '{teknisi}',
         '{jumlah_baik}', '{jumlah_kurang_baik}', '{jumlah_rusak}',
         '{detail_poin}', '{poin_bermasalah}', '{catatan_umum}', '{jumlah_foto}'
       ];
@@ -971,7 +964,7 @@
       let activeCategoryId = appConfig.categories[0].id;
       let adminCategoryId = appConfig.categories[0].id;
       let adminEditingItems = [];
-      let photos = []; // { id, name, dataUrl, blob, sizeKB, caption }
+      let photos = []; // { id, name, dataUrl, blob, sizeKB }
       let draft = createEmptyDraft();
       let generatedReport = '';
       let historyItems = [];
@@ -990,9 +983,6 @@
         const m = String(d.getMonth() + 1).padStart(2, '0');
         const day = String(d.getDate()).padStart(2, '0');
         return `${y}-${m}-${day}`;
-      }
-      function getLocalTimeStr(d = new Date()) {
-        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
       }
       function formatDateDisplay(isoDate) {
         if (!isoDate) return '-';
@@ -1031,8 +1021,6 @@
           tech: lastTech,
           location: '',
           date: getLocalDateStr(),
-          time: getLocalTimeStr(),
-          shift: 'Pagi',
           categoryId: appConfig.categories[0]?.id || 'manless',
           generalNote: '',
           answers: {} // key: itemKey -> { status: 'baik'|'kurang_baik'|'rusak'|'', note: '', showNote: false }
@@ -1127,10 +1115,8 @@
           '{judul_laporan}': (cat.name || 'MAINTENANCE').toUpperCase(),
           '{kategori}': cat.name || '-',
           '{tanggal}': formatDateDisplay(data.date),
-          '{jam}': data.time || '-',
           '{lokasi}': data.location?.trim() || '-',
           '{teknisi}': data.tech?.trim() || '-',
-          '{shift}': data.shift || '-',
           '{jumlah_baik}': String(cBaik),
           '{jumlah_kurang_baik}': String(cKb),
           '{jumlah_rusak}': String(cRusak),
@@ -1277,11 +1263,20 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         return Number(candidate.version || 0) > Number(current.version || 0);
       }
 
+      function sanitizeLegacyTemplate(tpl) {
+        if (typeof tpl !== 'string') return DEFAULT_CONFIG.reportTemplate;
+        return tpl
+          .replace(/[ \t]*\|[ \t]*Jam:[ \t]*\{jam\}/gi, '')
+          .replace(/^[ \t]*(?:Jam:[ \t]*\{jam\}|Shift:[ \t]*\{shift\})[ \t]*\r?\n?/gim, '')
+          .replace(/\{jam\}|\{shift\}/gi, '');
+      }
+
       function mergeConfig(raw) {
         const base = clone(DEFAULT_CONFIG);
         return {
           ...base,
           ...raw,
+          reportTemplate: sanitizeLegacyTemplate(raw.reportTemplate),
           categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : base.categories
         };
       }
@@ -1376,8 +1371,6 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           draft.tech = $('inp-tech').value;
           draft.location = $('inp-location').value;
           draft.date = $('inp-date').value;
-          draft.time = $('inp-time').value;
-          draft.shift = $('inp-shift').value;
           draft.generalNote = $('inp-general-note').value;
           draft.categoryId = activeCategoryId;
           localStorage.setItem(KEYS.DRAFT, JSON.stringify(draft));
@@ -1392,6 +1385,8 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === 'object') {
               draft = { ...createEmptyDraft(), ...parsed, answers: parsed.answers || {} };
+              delete draft.time;
+              delete draft.shift;
               if (appConfig.categories.some(c => c.id === draft.categoryId)) {
                 activeCategoryId = draft.categoryId;
               }
@@ -1404,8 +1399,6 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         $('inp-tech').value = draft.tech || '';
         $('inp-location').value = draft.location || '';
         $('inp-date').value = draft.date || getLocalDateStr();
-        $('inp-time').value = draft.time || getLocalTimeStr();
-        $('inp-shift').value = draft.shift || 'Pagi';
         $('inp-general-note').value = draft.generalNote || '';
       }
 
@@ -1605,8 +1598,7 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
               name: `maintenance_${photos.length + 1}.jpg`,
               blob: res.blob,
               dataUrl: res.dataUrl,
-              sizeKB: res.sizeKB,
-              caption: ''
+              sizeKB: res.sizeKB
             });
             added++;
           } catch {}
@@ -1630,22 +1622,18 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
               <button type="button" class="photo-del" aria-label="Hapus foto">&times;</button>
             </div>
             <div class="photo-meta">
-              <input type="text" placeholder="Keterangan foto ${idx + 1}" value="${escapeHtml(p.caption)}" />
               <div class="photo-size">Foto ${idx + 1} • ${p.sizeKB} KB</div>
             </div>
           `;
           card.querySelector('img').addEventListener('click', () => {
             $('lightbox-img').src = p.dataUrl;
-            $('lightbox-cap').textContent = p.caption || `Foto dokumentasi #${idx + 1}`;
+            $('lightbox-cap').textContent = `Foto dokumentasi #${idx + 1}`;
             $('lightbox').classList.add('open');
           });
           card.querySelector('.photo-del').addEventListener('click', e => {
             e.stopPropagation();
             photos = photos.filter(x => x.id !== p.id);
             renderPhotos();
-          });
-          card.querySelector('input').addEventListener('input', e => {
-            p.caption = e.target.value;
           });
           grid.appendChild(card);
         });
@@ -1717,8 +1705,6 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           tech: draft.tech,
           location: draft.location,
           date: draft.date,
-          time: draft.time,
-          shift: draft.shift,
           stats,
           photoCount: photos.length,
           text
@@ -1759,7 +1745,7 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
             <div class="history-top">
               <div>
                 <div class="history-title">${escapeHtml(item.categoryName)} — ${escapeHtml(item.location)}</div>
-                <div class="history-meta">${escapeHtml(formatDateDisplay(item.date))} ${escapeHtml(item.time || '')} • ${escapeHtml(item.tech)} • ${item.photoCount || 0} foto</div>
+                <div class="history-meta">${escapeHtml(formatDateDisplay(item.date))} • ${escapeHtml(item.tech)} • ${item.photoCount || 0} foto</div>
               </div>
               <button class="icon-btn del" title="Hapus laporan">&times;</button>
             </div>
@@ -1989,10 +1975,8 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         const sample = buildReportText({
           categoryId: 'manless',
           date: getLocalDateStr(),
-          time: getLocalTimeStr(),
           location: 'Area Parkir Utama',
           tech: 'Tim Teknisi',
-          shift: 'Pagi',
           generalNote: 'Perlu stok kertas cadangan di pos 1.',
           answers: {}
         }, 3, true);
@@ -2212,7 +2196,7 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           }
         });
 
-        ['inp-tech', 'inp-location', 'inp-date', 'inp-time', 'inp-shift', 'inp-general-note'].forEach(id => {
+        ['inp-tech', 'inp-location', 'inp-date', 'inp-general-note'].forEach(id => {
           $(id).addEventListener('input', () => {
             $(id).classList.remove('input-error');
             saveDraft();
