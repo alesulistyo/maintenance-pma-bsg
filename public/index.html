@@ -780,10 +780,9 @@
           <h2 class="card-title">Akses Admin</h2>
           <p class="card-desc">Masukkan PIN untuk mengubah poin maintenance, format laporan, atau sinkronisasi Netlify.</p>
           <div class="field mt-3">
-            <input type="password" id="inp-admin-pin" inputmode="numeric" placeholder="Masukkan PIN Admin" style="text-align:center; font-size:18px; letter-spacing:4px;" />
+            <input type="password" id="inp-admin-pin" inputmode="numeric" aria-label="PIN" autocomplete="current-password" style="text-align:center; font-size:18px; letter-spacing:4px;" />
           </div>
           <button class="btn btn-primary btn-block mt-2" id="btn-admin-unlock" type="button">Masuk Menu Admin</button>
-          <p class="muted mt-2">PIN awal standar: <span class="code-inline">1234</span></p>
         </div>
       </div>
 
@@ -913,10 +912,20 @@
 
           <div class="divider"></div>
           <h3 class="admin-sub-heading" style="margin-bottom:8px;">Ubah PIN Admin</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input type="password" id="adm-new-pin" inputmode="numeric" placeholder="PIN baru (min. 4 karakter)" style="flex:1; min-width:180px;" />
-            <button class="btn" id="btn-change-pin" type="button">Simpan PIN Baru</button>
+          <div class="grid-2">
+            <div class="field">
+              <label for="adm-old-pin">PIN Lama</label>
+              <input type="password" id="adm-old-pin" inputmode="numeric" placeholder="Masukkan PIN lama" autocomplete="current-password" />
+            </div>
+            <div class="field">
+              <label for="adm-new-pin">PIN Baru</label>
+              <input type="password" id="adm-new-pin" inputmode="numeric" placeholder="Minimal 4 karakter" autocomplete="new-password" />
+            </div>
           </div>
+          <div class="btn-row mt-2">
+            <button class="btn btn-primary" id="btn-change-pin" type="button">Simpan PIN Baru</button>
+          </div>
+          <div id="pin-status-box" class="banner hidden mt-2" style="margin-bottom:0; word-break:break-word; white-space:pre-wrap;"></div>
           <p class="muted mt-2" id="pin-env-note">Di mode Server Sync, jika Environment Variable <span class="code-inline">ADMIN_PIN</span> diisi di dashboard Netlify, PIN mengikuti nilai tersebut.</p>
         </div>
       </div>
@@ -1205,8 +1214,8 @@
         }
       }
 
-      function showSyncStatus(msg, isOk = false) {
-        const box = $('sync-status-box');
+      function showBoxStatus(boxId, msg, isOk = false) {
+        const box = $(boxId);
         if (!box) return;
         box.textContent = msg;
         box.className = 'banner mt-2' + (isOk ? ' info' : '');
@@ -1222,6 +1231,14 @@
           box.style.borderColor = '';
           box.style.color = '';
         }
+      }
+
+      function showSyncStatus(msg, isOk = false) {
+        showBoxStatus('sync-status-box', msg, isOk);
+      }
+
+      function showPinStatus(msg, isOk = false) {
+        showBoxStatus('pin-status-box', msg, isOk);
       }
 
       function describeSyncFailure(r, endpoint) {
@@ -2012,7 +2029,7 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         }
       }
 
-      async function pushConfigToNetlify(newPin = '') {
+      async function pushConfigToNetlify() {
         const endpoint = ($('adm-sync-endpoint').value || appConfig.syncEndpoint || '').trim();
         if (!endpoint) {
           const msg = 'Endpoint kosong. Gunakan tombol "Export config.json" untuk mode Drag & Drop.';
@@ -2026,7 +2043,6 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         btn.textContent = 'Menyimpan...';
         try {
           const payload = { config: appConfig, pin: sessionPin };
-          if (newPin) payload.newPin = newPin;
           const r = await fetchJsonSafe(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': sessionPin },
@@ -2034,9 +2050,8 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           }, 15000);
           if (r.ok && r.data && r.data.ok) {
             serverReachable = true;
-            if (newPin && !r.data.pinManagedByEnv) sessionPin = newPin;
             if (r.data.config) {
-              appConfig = mergeConfig({ ...r.data.config, syncEndpoint: endpoint, adminPin: newPin && !r.data.pinManagedByEnv ? newPin : appConfig.adminPin });
+              appConfig = mergeConfig({ ...r.data.config, syncEndpoint: endpoint, adminPin: appConfig.adminPin });
             }
             saveLocalConfig(appConfig, false);
             configSource = 'Server Netlify (Blobs)';
@@ -2055,6 +2070,117 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           btn.disabled = false;
           btn.textContent = 'Simpan ke Server Netlify';
         }
+      }
+
+      async function changeAdminPin() {
+        const oldInp = $('adm-old-pin');
+        const newInp = $('adm-new-pin');
+        oldInp.classList.remove('input-error');
+        newInp.classList.remove('input-error');
+
+        const oldPin = oldInp.value.trim();
+        const newPin = newInp.value.trim();
+
+        if (!oldPin) {
+          oldInp.classList.add('input-error');
+          oldInp.focus();
+          showPinStatus('PIN lama wajib diisi.', false);
+          showToast('PIN lama wajib diisi.', 'err');
+          return;
+        }
+        if (newPin.length < 4) {
+          newInp.classList.add('input-error');
+          newInp.focus();
+          showPinStatus('PIN baru minimal 4 karakter.', false);
+          showToast('PIN baru minimal 4 karakter.', 'err');
+          return;
+        }
+        if (oldPin === newPin) {
+          newInp.classList.add('input-error');
+          newInp.focus();
+          showPinStatus('PIN baru harus berbeda dari PIN lama.', false);
+          showToast('PIN baru harus berbeda dari PIN lama.', 'err');
+          return;
+        }
+
+        const endpoint = ($('adm-sync-endpoint').value || appConfig.syncEndpoint || '').trim();
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+
+        if (endpoint && isHttp) {
+          const btn = $('btn-change-pin');
+          btn.disabled = true;
+          btn.textContent = 'Menyimpan...';
+          try {
+            const payload = {
+              config: { ...appConfig, syncEndpoint: endpoint },
+              pin: oldPin,
+              oldPin,
+              newPin
+            };
+            const r = await fetchJsonSafe(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': oldPin },
+              body: JSON.stringify(payload)
+            }, 15000);
+
+            if (r.ok && r.data && r.data.ok) {
+              serverReachable = true;
+              if (r.data.pinManagedByEnv) {
+                const msg = 'PIN dikunci oleh Environment Variable ADMIN_PIN di dashboard Netlify sehingga tidak dapat diubah dari aplikasi.';
+                showPinStatus(msg, false);
+                showToast(msg, 'err');
+                return;
+              }
+              sessionPin = newPin;
+              appConfig = mergeConfig({
+                ...(r.data.config || appConfig),
+                syncEndpoint: endpoint,
+                adminPin: newPin
+              });
+              saveLocalConfig(appConfig, false);
+              configSource = 'Server Netlify (Blobs)';
+              oldInp.value = '';
+              newInp.value = '';
+              updateSyncUI();
+              const okMsg = 'PIN Admin berhasil diubah dan disimpan di server Netlify.';
+              showPinStatus(okMsg, true);
+              showToast(okMsg, 'ok');
+            } else {
+              if (r.status === 401) {
+                oldInp.classList.add('input-error');
+                oldInp.focus();
+              }
+              const errMsg = r.data?.error || describeSyncFailure(r, endpoint);
+              showPinStatus(errMsg, false);
+              showToast(r.data?.error || 'Gagal mengubah PIN.', 'err');
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Simpan PIN Baru';
+          }
+          return;
+        }
+
+        // Mode Drag & Drop / lokal
+        const expected = String(appConfig.adminPin || '1234');
+        if (oldPin !== expected) {
+          oldInp.classList.add('input-error');
+          oldInp.focus();
+          showPinStatus('PIN lama salah.', false);
+          showToast('PIN lama salah.', 'err');
+          return;
+        }
+
+        appConfig.adminPin = newPin;
+        sessionPin = newPin;
+        bumpConfigVersion();
+        saveLocalConfig(appConfig, true);
+        oldInp.value = '';
+        newInp.value = '';
+        updateSyncUI();
+        const okMsg = 'PIN baru disimpan lokal. Export & upload ulang config.json ke Netlify.';
+        showPinStatus(okMsg, true);
+        showToast(okMsg, 'ok');
       }
 
       function exportConfigJson() {
@@ -2166,6 +2292,11 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
         $('inp-admin-pin').addEventListener('keydown', e => { if (e.key === 'Enter') unlockAdmin(); });
         $('btn-admin-lock').addEventListener('click', () => {
           adminUnlocked = false; sessionPin = '';
+          $('adm-old-pin').value = '';
+          $('adm-new-pin').value = '';
+          $('adm-old-pin').classList.remove('input-error');
+          $('adm-new-pin').classList.remove('input-error');
+          $('pin-status-box').classList.add('hidden');
           $('admin-panel-card').classList.add('hidden');
           $('admin-lock-card').classList.remove('hidden');
         });
@@ -2292,21 +2423,15 @@ Cek: Dashboard Netlify > Logs > Functions > config.`;
           }
         });
 
-        $('btn-change-pin').addEventListener('click', async () => {
-          const np = $('adm-new-pin').value.trim();
-          if (np.length < 4) { showToast('PIN minimal 4 karakter.', 'err'); return; }
-          appConfig.adminPin = np;
-          sessionPin = np;
-          bumpConfigVersion();
-          saveLocalConfig(appConfig, true);
-          $('adm-new-pin').value = '';
-          updateSyncUI();
-          if ((appConfig.syncEndpoint || '').trim()) {
-            await pushConfigToNetlify(np);
-          } else {
-            showToast('PIN baru disimpan lokal. Export & upload ulang config.json ke Netlify.', 'ok');
-          }
+        $('adm-old-pin').addEventListener('input', () => $('adm-old-pin').classList.remove('input-error'));
+        $('adm-new-pin').addEventListener('input', () => $('adm-new-pin').classList.remove('input-error'));
+        $('adm-old-pin').addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); $('adm-new-pin').focus(); }
         });
+        $('adm-new-pin').addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); changeAdminPin(); }
+        });
+        $('btn-change-pin').addEventListener('click', changeAdminPin);
       }
 
       // Init

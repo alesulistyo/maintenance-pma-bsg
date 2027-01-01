@@ -120,14 +120,35 @@ export default async (req) => {
     }
 
     const nextVersion = Number(existing?.version || 0) + 1;
-    const reqNewPin = typeof body?.newPin === 'string' ? body.newPin.trim() : '';
-    const nextPin = envPin
-      ? envPin
-      : reqNewPin.length >= 4
-        ? reqNewPin
-        : existing?.adminPin
-          ? String(existing.adminPin)
-          : '1234';
+    const isChangingPin = body?.newPin !== undefined && body?.newPin !== null && String(body.newPin).trim() !== '';
+    let nextPin = envPin || (existing?.adminPin ? String(existing.adminPin) : '1234');
+
+    if (isChangingPin) {
+      if (envPin) {
+        return json(
+          {
+            ok: false,
+            error: 'PIN dikunci oleh Environment Variable ADMIN_PIN di dashboard Netlify sehingga tidak dapat diubah dari aplikasi.'
+          },
+          400
+        );
+      }
+      const reqOldPin = typeof body?.oldPin === 'string' ? body.oldPin.trim() : '';
+      const reqNewPin = String(body.newPin).trim();
+      if (!reqOldPin) {
+        return json({ ok: false, error: 'PIN lama wajib diisi untuk mengubah PIN.' }, 400);
+      }
+      if (reqOldPin !== activePin) {
+        return json({ ok: false, error: 'PIN lama salah. Perubahan PIN ditolak.' }, 401);
+      }
+      if (reqNewPin.length < 4) {
+        return json({ ok: false, error: 'PIN baru minimal 4 karakter.' }, 400);
+      }
+      if (reqNewPin === activePin) {
+        return json({ ok: false, error: 'PIN baru harus berbeda dari PIN lama.' }, 400);
+      }
+      nextPin = reqNewPin;
+    }
 
     const toSave = {
       ...sanitizeForPublic(incoming),
@@ -142,7 +163,9 @@ export default async (req) => {
       return json(
         {
           ok: true,
-          message: 'Konfigurasi berhasil disimpan permanen di Netlify Blobs.',
+          message: isChangingPin
+            ? 'PIN Admin berhasil diubah dan disimpan di server Netlify.'
+            : 'Konfigurasi berhasil disimpan permanen di Netlify Blobs.',
           pinManagedByEnv: Boolean(envPin),
           config: sanitizeForPublic(toSave)
         },
