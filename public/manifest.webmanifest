@@ -4,8 +4,8 @@
   "description": "Aplikasi checklist, dokumentasi foto, dan laporan WhatsApp untuk tim teknisi.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#0f766e",
+  "background_color": "#f3f5f8",
+  "theme_color": "#1b365d",
   "icons": [
     {
       "src": "./icon.svg",
