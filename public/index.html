@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="description" content="Webapp checklist maintenance, upload foto dokumentasi, dan laporan WhatsApp untuk tim teknisi." />
+  <title>Maintenance Tim Teknisi</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-border: #86efac;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --bad-border: #fca5a5;
+      --wa: #16a34a;
+      --wa-hover: #15803d;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      font-size: 15px;
+    }
+
+    body { padding-bottom: 84px; }
+    @media (min-width: 768px) { body { padding-bottom: 40px; } }
+
+    .container {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; min-height: 60px; padding: 8px 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16px; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11.5px; color: var(--text-subtle);
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 999px; background: var(--ok); display: inline-block;
+    }
+    .dot.warn { background: #d97706; }
+    .dot.off { background: #94a3b8; }
+
+    /* Desktop Tabs in header */
+    .desktop-nav { display: none; gap: 6px; }
+    @media (min-width: 768px) { .desktop-nav { display: flex; } }
+    .nav-pill {
+      border: 1px solid transparent; background: transparent;
+      color: var(--text-muted); font-size: 13.5px; font-weight: 600;
+      padding: 8px 13px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .nav-pill:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-pill.active {
+      background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border);
+    }
+
+    /* Mobile Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    @media (min-width: 768px) { .bottom-nav { display: none; } }
+    .bottom-btn {
+      border: none; background: transparent; color: var(--text-subtle);
+      padding: 10px 6px 9px; font-size: 11.5px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; position: relative;
+    }
+    .bottom-btn.active { color: var(--primary); }
+    .bottom-btn svg { width: 20px; height: 20px; }
+    .badge-count {
+      background: var(--primary); color: #fff;
+      font-size: 10px; font-weight: 700; min-width: 17px; height: 17px;
+      border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+      padding: 0 5px;
+    }
+    .bottom-btn .badge-count {
+      position: absolute; top: 5px; right: calc(50% - 22px);
+    }
+
+    /* Layout & Cards */
+    main { padding: 14px 0 24px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; margin: 0; }
+    .card-desc { font-size: 12.5px; color: var(--text-subtle); margin: 2px 0 0; }
+
+    /* Banner */
+    .banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--warn-bg); border: 1px solid var(--warn-border);
+      color: #92400e; padding: 10px 13px; border-radius: var(--radius-sm);
+      font-size: 13px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .banner.info {
+      background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary-hover);
+    }
+
+    /* Forms */
+    .grid-2 {
+      display: grid; grid-template-columns: 1fr; gap: 11px;
+    }
+    @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+    .req { color: var(--bad); margin-left: 2px; }
+    input[type="text"], input[type="tel"], input[type="date"], input[type="time"],
+    input[type="password"], input[type="url"], select, textarea {
+      width: 100%; font: inherit; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 10px 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    textarea { resize: vertical; min-height: 78px; }
+    .input-error {
+      border-color: var(--bad) !important;
+      background: #fffafa !important;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12) !important;
+    }
+
+    /* Categories Grid */
+    .cat-grid {
+      display: grid; grid-template-columns: 1fr; gap: 8px;
+    }
+    @media (min-width: 540px) { .cat-grid { grid-template-columns: 1fr 1fr; } }
+    .cat-btn {
+      text-align: left; border: 1.5px solid var(--border);
+      background: var(--surface); border-radius: 12px;
+      padding: 12px 13px; cursor: pointer;
+      transition: all 0.15s ease; display: flex; flex-direction: column; gap: 3px;
+    }
+    .cat-btn:hover { border-color: var(--border-strong); background: var(--surface-soft); }
+    .cat-btn.active {
+      border-color: var(--primary); background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .cat-btn.span-full { grid-column: 1 / -1; }
+    .cat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .cat-pill {
+      font-size: 11px; font-weight: 600; color: var(--text-subtle);
+      background: #f1f5f9; border-radius: 999px; padding: 2px 8px; white-space: nowrap;
+    }
+    .cat-btn.active .cat-pill { background: #ccfbf1; color: var(--primary-hover); }
+    .cat-desc { font-size: 12px; color: var(--text-subtle); }
+
+    /* Summary Bar */
+    .progress-track {
+      width: 100%; height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden;
+      margin: 8px 0 10px;
+    }
+    .progress-fill {
+      height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.2s ease;
+    }
+    .stats-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px; justify-content: space-between;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+    }
+    .chip.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .chip.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .chip.bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+
+    /* Checklist Group & Items */
+    .group-header {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--primary-hover); background: var(--primary-soft);
+      border: 1px solid var(--primary-border); border-radius: 8px;
+      padding: 6px 10px; margin: 14px 0 8px;
+    }
+    .group-header:first-child { margin-top: 4px; }
+
+    .check-item {
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .check-item.st-baik { border-color: var(--ok-border); background: #fbfffc; }
+    .check-item.st-kurang_baik { border-color: var(--warn-border); background: #fffdf5; }
+    .check-item.st-rusak { border-color: var(--bad-border); background: #fff8f8; }
+    .check-item.invalid {
+      border-color: var(--bad) !important;
+      box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+      animation: shake 0.3s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .check-label {
+      display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px;
+      font-size: 14px; font-weight: 600; color: var(--text);
+    }
+    .check-num {
+      min-width: 24px; height: 24px; border-radius: 7px;
+      background: #f1f5f9; color: var(--text-muted); font-size: 12px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cond-group {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    }
+    .cond-btn {
+      border: 1.5px solid var(--border); background: var(--surface);
+      color: var(--text-muted); font-size: 12.5px; font-weight: 700;
+      padding: 10px 6px; border-radius: 9px; cursor: pointer;
+      min-height: 42px; transition: all 0.12s;
+    }
+    .cond-btn:hover { background: var(--surface-soft); }
+    .cond-btn.baik.selected {
+      background: var(--ok); border-color: var(--ok); color: #fff;
+    }
+    .cond-btn.kurang_baik.selected {
+      background: #d97706; border-color: #d97706; color: #fff;
+    }
+    .cond-btn.rusak.selected {
+      background: var(--bad); border-color: var(--bad); color: #fff;
+    }
+
+    .note-box { margin-top: 10px; }
+    .note-hint {
+      font-size: 11.5px; color: var(--bad); font-weight: 600; margin-top: 4px;
+    }
+    .note-toggle {
+      margin-top: 8px; border: none; background: transparent;
+      color: var(--text-subtle); font-size: 12px; font-weight: 600;
+      cursor: pointer; padding: 2px 0; text-decoration: underline;
+    }
+
+    /* Photos */
+    .photo-actions {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .photo-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (min-width: 560px) { .photo-grid { grid-template-columns: repeat(3, 1fr); } }
+    .photo-card {
+      border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; background: var(--surface-soft); display: flex; flex-direction: column;
+    }
+    .photo-thumb-wrap {
+      position: relative; aspect-ratio: 4 / 3; background: #e2e8f0; cursor: pointer;
+    }
+    .photo-thumb-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .photo-del {
+      position: absolute; top: 6px; right: 6px;
+      width: 28px; height: 28px; border-radius: 999px;
+      border: none; background: rgba(15, 23, 42, 0.78); color: #fff;
+      font-size: 15px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .photo-meta { padding: 7px; display: flex; flex-direction: column; gap: 4px; }
+    .photo-meta input {
+      padding: 6px 8px; font-size: 12px; border-radius: 7px;
+    }
+    .photo-size { font-size: 11px; color: var(--text-subtle); }
+
+    /* Buttons */
+    .btn {
+      font: inherit; font-size: 13.5px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--text); padding: 10px 14px; border-radius: 10px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all 0.12s; text-decoration: none; min-height: 42px;
+    }
+    .btn:hover { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; min-height: 33px; border-radius: 8px; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-wa { background: var(--wa); border-color: var(--wa); color: #fff; }
+    .btn-wa:hover { background: var(--wa-hover); }
+    .btn-danger { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-block { width: 100%; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+    @media (min-width: 520px) { .action-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* Report Preview */
+    .preview-box {
+      width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px; line-height: 1.5; background: #f8fafc;
+      border: 1px solid var(--border-strong); border-radius: 10px; padding: 12px;
+      min-height: 220px; white-space: pre-wrap; color: var(--text);
+    }
+
+    /* History */
+    .history-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px;
+      margin-bottom: 10px; background: var(--surface);
+    }
+    .history-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      margin-bottom: 6px;
+    }
+    .history-title { font-size: 14.5px; font-weight: 700; }
+    .history-meta { font-size: 12px; color: var(--text-subtle); margin-bottom: 8px; }
+
+    /* Admin */
+    .subtabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .subtab {
+      border: 1px solid var(--border); background: var(--surface-soft);
+      color: var(--text-muted); font-size: 12.5px; font-weight: 600;
+      padding: 7px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .subtab.active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .admin-item-row {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px; border: 1px solid var(--border); border-radius: 9px;
+      margin-bottom: 7px; background: var(--surface-soft);
+    }
+    .admin-item-row input { padding: 7px 9px; font-size: 13px; flex: 1; }
+    .icon-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-muted);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: #e2e8f0; color: var(--text); }
+    .icon-btn.del { color: var(--bad); border-color: var(--bad-border); background: var(--bad-bg); }
+    .var-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 8px; }
+    .var-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; padding: 4px 7px; border-radius: 6px;
+      border: 1px solid var(--primary-border); background: var(--primary-soft);
+      color: var(--primary-hover); cursor: pointer; font-weight: 600;
+    }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-soft); margin-bottom: 10px;
+    }
+    .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+    .kv-grid {
+      display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px;
+      font-size: 13px; background: var(--surface-soft); border: 1px solid var(--border);
+      padding: 12px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .kv-k { color: var(--text-subtle); font-weight: 600; }
+    .kv-v { color: var(--text); word-break: break-word; }
+
+    /* Empty State */
+    .empty {
+      text-align: center; padding: 30px 16px; color: var(--text-subtle); font-size: 13.5px;
+      border: 1.5px dashed var(--border-strong); border-radius: 12px; background: var(--surface-soft);
+    }
+
+    /* Toast & Lightbox & Modal */
+    .toast {
+      position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%) translateY(18px);
+      background: #0f172a; color: #fff; font-size: 13px; font-weight: 600;
+      padding: 10px 16px; border-radius: 10px; box-shadow: var(--shadow-lg);
+      opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100;
+      max-width: calc(100vw - 28px); text-align: center;
+    }
+    @media (min-width: 768px) { .toast { bottom: 26px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #0f766e; }
+
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9);
+      display: none; align-items: center; justify-content: center; flex-direction: column;
+      z-index: 120; padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 78vh; border-radius: 10px; }
+    .lightbox-cap { color: #e2e8f0; margin-top: 10px; font-size: 13px; text-align: center; }
+    .lightbox-close {
+      position: absolute; top: 14px; right: 16px;
+      width: 40px; height: 40px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12);
+      color: #fff; font-size: 20px; cursor: pointer;
+    }
+
+    .muted { color: var(--text-subtle); font-size: 12.5px; }
+    .hidden { display: none !important; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+    .code-inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px; background: #f1f5f9; padding: 2px 5px; border-radius: 5px;
+    }
+    .lock-wrap {
+      max-width: 340px; margin: 12px auto; text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 2h6v4H9z"/><path d="M8 11l2 2 4-4"/><path d="M8 16h8"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title" id="app-title">Maintenance Tim Teknisi</div>
+          <div class="brand-sub">
+            <span class="dot" id="sync-dot"></span>
+            <span id="sync-badge">Memuat konfigurasi...</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="Menu utama">
+        <button class="nav-pill active" data-tab="report">Laporan</button>
+        <button class="nav-pill" data-tab="history">Riwayat <span class="badge-count hidden" id="hist-badge-desk">0</span></button>
+        <button class="nav-pill" data-tab="admin">Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="unsynced-banner" class="banner hidden">
+      <span>Ada perubahan konfigurasi lokal yang belum di-upload/disimpan ke Netlify.</span>
+      <button class="btn btn-sm" id="btn-go-sync">Kelola</button>
+    </div>
+
+    <!-- TAB: LAPORAN -->
+    <section id="tab-report" class="section active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Identitas Pemeriksaan</h2>
+            <p class="card-desc">Draft terisi otomatis tersimpan di perangkat ini.</p>
+          </div>
+          <button class="btn btn-sm" id="btn-reset-draft" type="button">Baru</button>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="inp-tech">Nama Teknisi <span class="req">*</span></label>
+            <input type="text" id="inp-tech" placeholder="Mis. Budi / Tim A" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="inp-location">Lokasi / Site <span class="req">*</span></label>
+            <input type="text" id="inp-location" placeholder="Mis. Gedung A - Gate Utama" />
+          </div>
+          <div class="field">
+            <label for="inp-date">Tanggal</label>
+            <input type="date" id="inp-date" />
+          </div>
+          <div class="grid-2" style="gap:8px; grid-template-columns: 1fr 1fr;">
+            <div class="field">
+              <label for="inp-time">Jam</label>
+              <input type="time" id="inp-time" />
+            </div>
+            <div class="field">
+              <label for="inp-shift">Shift</label>
+              <select id="inp-shift">
+                <option value="Pagi">Pagi</option>
+                <option value="Sore">Sore</option>
+                <option value="Malam">Malam</option>
+                <option value="Reguler">Reguler</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pilih Kategori Maintenance</h2>
+            <p class="card-desc">Pilih salah satu kategori untuk menampilkan poin pemeriksaan.</p>
+          </div>
+        </div>
+        <div class="cat-grid" id="category-grid"></div>
+      </div>
+
+      <div class="card" id="checklist-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="checklist-title">Poin Pemeriksaan</h2>
+            <p class="card-desc">Kondisi <b>Kurang Baik</b> dan <b>Rusak</b> wajib disertai catatan.</p>
+          </div>
+          <button class="btn btn-sm" id="btn-all-baik" type="button">Tandai Semua Baik</button>
+        </div>
+
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="stats-row">
+          <div class="chips">
+            <span class="chip" id="stat-done">0 / 0 terisi</span>
+            <span class="chip ok" id="stat-baik">Baik: 0</span>
+            <span class="chip warn" id="stat-kb">Kurang Baik: 0</span>
+            <span class="chip bad" id="stat-rusak">Rusak: 0</span>
+          </div>
+        </div>
+
+        <div id="checklist-container" class="mt-3"></div>
+
+        <div class="divider"></div>
+        <div class="field">
+          <label for="inp-general-note">Catatan Umum / Tindak Lanjut (opsional)</label>
+          <textarea id="inp-general-note" placeholder="Rekomendasi sparepart, jadwal kunjungan lanjutan, dll."></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Foto Dokumentasi</h2>
+            <p class="card-desc">Otomatis dikompres (maks 1280px, JPEG 0.75) agar cepat dikirim lewat WhatsApp.</p>
+          </div>
+          <span class="chip" id="photo-count-chip">0 foto</span>
+        </div>
+
+        <div class="photo-actions">
+          <button class="btn btn-primary" type="button" id="btn-camera">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Ambil Foto
+          </button>
+          <button class="btn" type="button" id="btn-gallery">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            Pilih dari Galeri
+          </button>
+          <input type="file" id="file-camera" accept="image/*" capture="environment" class="hidden" />
+          <input type="file" id="file-gallery" accept="image/*" multiple class="hidden" />
+        </div>
+
+        <div id="photo-status" class="muted"></div>
+        <div id="photo-grid" class="photo-grid mt-2"></div>
+      </div>
+
+      <div class="card" id="submit-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kirim Laporan ke WhatsApp</h2>
+            <p class="card-desc">Validasi kelengkapan poin dan catatan sebelum mengirim.</p>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btn-generate" type="button">
+          Validasi &amp; Buat Preview Laporan
+        </button>
+
+        <div id="report-output" class="hidden mt-3">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <label for="txt-report-preview" style="margin:0;">Preview Teks WhatsApp (bisa diedit)</label>
+            <button class="btn btn-sm" id="btn-refresh-preview" type="button">Muat Ulang Template</button>
+          </div>
+          <textarea id="txt-report-preview" class="preview-box"></textarea>
+
+          <div class="action-grid">
+            <button class="btn btn-wa" id="btn-wa-text" type="button">
+              Kirim Teks ke WhatsApp
+            </button>
+            <button class="btn btn-primary" id="btn-wa-share" type="button">
+              Bagikan Foto + Teks (WhatsApp)
+            </button>
+            <button class="btn" id="btn-copy" type="button">
+              Salin Teks Laporan
+            </button>
+            <button class="btn" id="btn-dl-photos" type="button">
+              Unduh Semua Foto
+            </button>
+          </div>
+          <p class="muted mt-2" id="share-hint">Tip: Di HP Android/iOS, tombol <b>Bagikan Foto + Teks</b> akan langsung melampirkan foto bersama teks laporan ke WhatsApp.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: RIWAYAT -->
+    <section id="tab-history" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Riwayat Laporan Lokal</h2>
+            <p class="card-desc">Tersimpan di browser perangkat ini (teks laporan dan ringkasan).</p>
+          </div>
+          <button class="btn btn-sm btn-danger" id="btn-clear-history" type="button">Hapus Semua</button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB: ADMIN -->
+    <section id="tab-admin" class="section">
+      <div class="card" id="admin-lock-card">
+        <div class="lock-wrap">
+          <h2 class="card-title">Akses Admin</h2>
+          <p class="card-desc">Masukkan PIN untuk mengubah poin maintenance, format laporan, atau sinkronisasi Netlify.</p>
+          <div class="field mt-3">
+            <input type="password" id="inp-admin-pin" inputmode="numeric" placeholder="Masukkan PIN Admin" style="text-align:center; font-size:18px; letter-spacing:4px;" />
+          </div>
+          <button class="btn btn-primary btn-block mt-2" id="btn-admin-unlock" type="button">Masuk Menu Admin</button>
+          <p class="muted mt-2">PIN awal standar: <span class="code-inline">1234</span></p>
+        </div>
+      </div>
+
+      <div class="card hidden" id="admin-panel-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Pengaturan Admin</h2>
+            <p class="card-desc" id="admin-save-status">Kelola poin pemeriksaan, template WhatsApp, dan konfigurasi Netlify.</p>
+          </div>
+          <button class="btn btn-sm" id="btn-admin-lock" type="button">Kunci</button>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab active" data-subtab="points">Poin Maintenance</button>
+          <button class="subtab" data-subtab="template">Format Laporan</button>
+          <button class="subtab" data-subtab="sync">Simpan &amp; Netlify</button>
+        </div>
+
+        <!-- SUBTAB: POINTS -->
+        <div id="subtab-points">
+          <div class="field">
+            <label for="adm-cat-select">Pilih Kategori</label>
+            <select id="adm-cat-select"></select>
+          </div>
+
+          <div id="adm-merge-wrap" class="switch-row mt-2 hidden">
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">Auto-gabung semua kategori</div>
+              <div class="muted">Maintenance Lengkap otomatis menarik semua poin dari 4 kategori lain.</div>
+            </div>
+            <input type="checkbox" id="adm-merge-toggle" />
+          </div>
+
+          <div id="adm-points-editor" class="mt-3">
+            <div style="display:flex; gap:7px; margin-bottom:10px;">
+              <input type="text" id="adm-new-item" placeholder="Tambah poin maintenance baru..." />
+              <button class="btn btn-primary" id="adm-add-item" type="button">+ Tambah</button>
+            </div>
+            <div id="adm-items-list"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-save-points" type="button">Simpan Perubahan Poin</button>
+            <button class="btn" id="btn-reset-cat-default" type="button">Reset Kategori Ini ke Default</button>
+          </div>
+        </div>
+
+        <!-- SUBTAB: TEMPLATE -->
+        <div id="subtab-template" class="hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label for="adm-app-name">Nama Aplikasi / Header</label>
+              <input type="text" id="adm-app-name" placeholder="Maintenance Tim Teknisi" />
+            </div>
+            <div class="field">
+              <label for="adm-wa-number">No. WhatsApp Tujuan Default (opsional)</label>
+              <input type="tel" id="adm-wa-number" placeholder="Contoh: 6281234567890" />
+            </div>
+            <div class="field">
+              <label for="adm-detail-mode">Isi {detail_poin}</label>
+              <select id="adm-detail-mode">
+                <option value="all">Tampilkan semua poin pemeriksaan</option>
+                <option value="issues_only">Hanya poin Kurang Baik &amp; Rusak</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="adm-icon-style">Gaya Label Kondisi</label>
+              <select id="adm-icon-style">
+                <option value="emoji">Emoji (✅ ⚠️ ❌)</option>
+                <option value="text">Teks ([BAIK] [KURANG BAIK] [RUSAK])</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field mt-3">
+            <label for="adm-template">Template Laporan WhatsApp (klik variabel untuk menyisipkan)</label>
+            <div class="var-chips" id="var-chips"></div>
+            <textarea id="adm-template" class="preview-box" style="min-height:200px;"></textarea>
+          </div>
+
+          <div class="btn-row mt-2">
+            <button class="btn btn-primary" id="btn-save-template" type="button">Simpan Format Laporan</button>
+            <button class="btn" id="btn-reset-template" type="button">Reset Template Default</button>
+          </div>
+
+          <div class="divider"></div>
+          <label>Contoh Hasil Preview</label>
+          <pre id="adm-template-preview" class="preview-box" style="min-height:140px; margin:6px 0 0;"></pre>
+        </div>
+
+        <!-- SUBTAB: SYNC & NETLIFY -->
+        <div id="subtab-sync" class="hidden">
+          <div class="kv-grid">
+            <div class="kv-k">Sumber Aktif</div>
+            <div class="kv-v" id="sync-info-source">-</div>
+            <div class="kv-k">Versi Konfigurasi</div>
+            <div class="kv-v" id="sync-info-version">-</div>
+            <div class="kv-k">Terakhir Diubah</div>
+            <div class="kv-v" id="sync-info-updated">-</div>
+            <div class="kv-k">Status Perubahan</div>
+            <div class="kv-v" id="sync-info-dirty">-</div>
+          </div>
+
+          <div class="field">
+            <label for="adm-sync-endpoint">URL Endpoint Sinkronisasi Netlify Function (kosongkan jika mode Drag &amp; Drop)</label>
+            <input type="url" id="adm-sync-endpoint" placeholder="/.netlify/functions/config" />
+          </div>
+
+          <div class="btn-row mt-2">
+            <button class="btn btn-primary" id="btn-sync-push" type="button">Simpan ke Server Netlify</button>
+            <button class="btn" id="btn-sync-pull" type="button">Muat Ulang dari Server / config.json</button>
+          </div>
+
+          <div class="divider"></div>
+          <h3 style="font-size:14px; margin:0 0 6px;">Mode Drag &amp; Drop Netlify (Backup / Upload Manual)</h3>
+          <p class="muted" style="margin:0 0 10px;">
+            Setelah mengubah poin atau format laporan, klik <b>Export config.json</b> lalu timpa file <span class="code-inline">config.json</span> di folder upload Netlify dan drag-and-drop ulang ke Netlify agar semua HP teknisi otomatis memakai versi terbaru.
+          </p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-export-config" type="button">Export config.json</button>
+            <button class="btn" id="btn-import-config" type="button">Import config.json</button>
+            <input type="file" id="file-import-config" accept="application/json,.json" class="hidden" />
+          </div>
+
+          <div class="divider"></div>
+          <h3 style="font-size:14px; margin:0 0 8px;">Ubah PIN Admin</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <input type="password" id="adm-new-pin" inputmode="numeric" placeholder="PIN baru (min. 4 karakter)" style="flex:1; min-width:180px;" />
+            <button class="btn" id="btn-change-pin" type="button">Simpan PIN Baru</button>
+          </div>
+          <p class="muted mt-2" id="pin-env-note">Di mode Server Sync, jika Environment Variable <span class="code-inline">ADMIN_PIN</span> diisi di dashboard Netlify, PIN mengikuti nilai tersebut.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi bawah">
+    <button class="bottom-btn active" data-tab="report">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Laporan</span>
+    </button>
+    <button class="bottom-btn" data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span>Riwayat</span>
+      <span class="badge-count hidden" id="hist-badge-mob">0</span>
+    </button>
+    <button class="bottom-btn" data-tab="admin">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.38 1.26.98 1.51.16.06.34.09.52.09H21a2 2 0 1 1 0 4h-.09c-.66 0-1.26.38-1.51.98z"/></svg>
+      <span>Admin</span>
+    </button>
+  </nav>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="Tutup">&times;</button>
+    <img id="lightbox-img" alt="Preview foto dokumentasi" />
+    <div class="lightbox-cap" id="lightbox-cap"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const KEYS = {
+        CONFIG: 'mnt_app_config_v2',
+        DRAFT: 'mnt_app_draft_v2',
+        HISTORY: 'mnt_app_history_v2',
+        LAST_TECH: 'mnt_last_tech_v2',
+        DIRTY: 'mnt_config_dirty_v2'
+      };
+
+      const DEFAULT_CONFIG = {"appName": "Maintenance Tim Teknisi", "version": 1, "updatedAt": "2027-01-01T00:00:00.000Z", "adminPin": "1234", "syncEndpoint": "/.netlify/functions/config", "defaultWaNumber": "", "mergeCompleteCategory": true, "detailMode": "all", "iconStyle": "emoji", "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal} | Jam: {jam}\nLokasi: {lokasi}\nTeknisi: {teknisi}\nShift: {shift}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto", "categories": [{"id": "manless", "name": "Maintenance Manless", "shortName": "Manless", "description": "Kiosk tiket, scanner, printer, intercom & kamera manless", "items": ["Kondisi fisik & kebersihan bodi kiosk manless", "Tombol tiket / push button sentuh", "Printer thermal & auto cutter kertas", "Scanner barcode / QR / RFID reader", "Layar LCD / display & touchscreen", "Speaker, mikrofon & tombol intercom operator", "Kamera LPR / capture pengendara", "Kabel power, LAN, adaptor & UPS internal", "Ketersediaan stok kertas tiket thermal"]}, {"id": "pos", "name": "Maintenance POS", "shortName": "POS", "description": "Perangkat booth pos keluar, scanner, cash drawer & jaringan", "items": ["Kondisi fisik booth / meja pos & pencahayaan", "Printer struk / thermal POS", "Barcode scanner / reader QRIS & kartu", "Laci uang (cash drawer) & mekanisme pengunci", "Tombol kontrol manual buka/tutup palang", "Switch / hub jaringan LAN & kabel UTP", "Intercom / HT komunikasi pos ke pusat", "UPS / stabilizer & instalasi kelistrikan pos", "Kebersihan area pos & ventilasi perangkat"]}, {"id": "pc-server-kasir", "name": "Maintenance PC Server & Kasir", "shortName": "PC Server & Kasir", "description": "Kesehatan OS, database, jaringan, UPS & perangkat kasir", "items": ["Performa CPU/RAM, OS & ruang kosong HDD/SSD", "Status layanan aplikasi parkir & database server", "Backup data harian & pengecekan log transaksi", "Koneksi jaringan LAN/WAN, IP & akses remote", "Kebersihan casing, kipas & suhu PC / server", "Kondisi monitor, keyboard & mouse kasir", "Status UPS, baterai & kelistrikan rak server", "Sinkronisasi jam & tanggal sistem", "Kerapian kabel & keamanan akses ruangan server"]}, {"id": "barrier-gate", "name": "Maintenance Barrier Gate", "shortName": "Barrier Gate", "description": "Housing, palang, motor, loop detector & sensor anti-tabrak", "items": ["Kondisi fisik housing, kunci & cat barrier gate", "Kondisi palang (boom arm), reflektor & karet pelindung", "Motor penggerak, gearbox, per/pegas & suara operasi", "Sensor loop detector (in/out) & sensitivitas", "Sensor photocell / anti-tabrak (safety beam)", "Board controller, relay & terminal kabel", "Respon buka/tutup otomatis & tombol manual", "Lampu indikator LED pada palang / traffic light", "Kekencangan baut mounting & fondasi barrier gate"]}, {"id": "lengkap", "name": "Maintenance Lengkap", "shortName": "Lengkap", "description": "Pemeriksaan menyeluruh semua unit (otomatis gabungan 4 kategori)", "items": ["Pengecekan menyeluruh kesiapan operasional seluruh perangkat", "Uji simulasi kendaraan masuk hingga keluar (end-to-end)", "Pengecekan kerapian kabel & instalasi listrik utama"]}]};
+
+      const TEMPLATE_VARS = [
+        '{judul_laporan}', '{kategori}', '{tanggal}', '{jam}',
+        '{lokasi}', '{teknisi}', '{shift}',
+        '{jumlah_baik}', '{jumlah_kurang_baik}', '{jumlah_rusak}',
+        '{detail_poin}', '{poin_bermasalah}', '{catatan_umum}', '{jumlah_foto}'
+      ];
+
+      // App State
+      let appConfig = clone(DEFAULT_CONFIG);
+      let configSource = 'Bawaan Aplikasi';
+      let isDirty = false;
+      let serverReachable = false;
+      let adminUnlocked = false;
+      let sessionPin = '';
+      let activeCategoryId = appConfig.categories[0].id;
+      let adminCategoryId = appConfig.categories[0].id;
+      let adminEditingItems = [];
+      let photos = []; // { id, name, dataUrl, blob, sizeKB, caption }
+      let draft = createEmptyDraft();
+      let generatedReport = '';
+      let historyItems = [];
+      let activeTab = 'report';
+
+      // Helpers
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+      function $(id) { return document.getElementById(id); }
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, s => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[s]));
+      }
+      function getLocalDateStr(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      function getLocalTimeStr(d = new Date()) {
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+      function formatDateDisplay(isoDate) {
+        if (!isoDate) return '-';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const mIdx = Number(parts[1]) - 1;
+        return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+      }
+      function formatTimestamp(iso) {
+        if (!iso) return '-';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      }
+      function normalizePhone(raw) {
+        let p = String(raw || '').replace(/[^\d]/g, '');
+        if (!p) return '';
+        if (p.startsWith('0')) p = '62' + p.slice(1);
+        return p;
+      }
+
+      let toastTimer = null;
+      function showToast(msg, type = '') {
+        const el = $('toast');
+        el.textContent = msg;
+        el.className = 'toast show' + (type ? ' ' + type : '');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.className = 'toast'; }, 2800);
+      }
+
+      function createEmptyDraft() {
+        let lastTech = '';
+        try { lastTech = localStorage.getItem(KEYS.LAST_TECH) || ''; } catch {}
+        return {
+          tech: lastTech,
+          location: '',
+          date: getLocalDateStr(),
+          time: getLocalTimeStr(),
+          shift: 'Pagi',
+          categoryId: appConfig.categories[0]?.id || 'manless',
+          generalNote: '',
+          answers: {} // key: itemKey -> { status: 'baik'|'kurang_baik'|'rusak'|'', note: '', showNote: false }
+        };
+      }
+
+      // Compute active items for a category
+      function getCategoryById(id) {
+        return appConfig.categories.find(c => c.id === id) || appConfig.categories[0];
+      }
+
+      function getRenderedChecklist(catId) {
+        const cat = getCategoryById(catId);
+        if (cat.id === 'lengkap' && appConfig.mergeCompleteCategory) {
+          const list = [];
+          appConfig.categories.forEach(c => {
+            if (c.id === 'lengkap') return;
+            (c.items || []).forEach((label, idx) => {
+              list.push({
+                key: `lengkap__${c.id}__${idx}`,
+                group: c.name,
+                label
+              });
+            });
+          });
+          return list;
+        }
+        return (cat.items || []).map((label, idx) => ({
+          key: `${cat.id}__${idx}`,
+          group: null,
+          label
+        }));
+      }
+
+      function getStatusBadge(status) {
+        const isEmoji = appConfig.iconStyle !== 'text';
+        if (status === 'baik') return isEmoji ? '✅ Baik' : '[BAIK]';
+        if (status === 'kurang_baik') return isEmoji ? '⚠️ Kurang Baik' : '[KURANG BAIK]';
+        if (status === 'rusak') return isEmoji ? '❌ Rusak' : '[RUSAK]';
+        return '-';
+      }
+
+      function buildReportText(data, photoCount, useSample = false) {
+        const cat = getCategoryById(data.categoryId);
+        const items = getRenderedChecklist(data.categoryId);
+        let cBaik = 0, cKb = 0, cRusak = 0;
+        const allLines = [];
+        const issueLines = [];
+        let lastGroup = null;
+
+        items.forEach((item, i) => {
+          const ans = useSample
+            ? (i === 1 ? { status: 'kurang_baik', note: 'Kertas hampir habis, perlu refill' }
+               : i === 2 ? { status: 'rusak', note: 'Auto cutter macet' }
+               : { status: 'baik', note: '' })
+            : (data.answers[item.key] || { status: '', note: '' });
+
+          const st = ans.status;
+          if (st === 'baik') cBaik++;
+          else if (st === 'kurang_baik') cKb++;
+          else if (st === 'rusak') cRusak++;
+
+          const includeInDetail = appConfig.detailMode === 'issues_only'
+            ? (st === 'kurang_baik' || st === 'rusak')
+            : true;
+
+          if (includeInDetail) {
+            if (item.group && item.group !== lastGroup) {
+              if (allLines.length) allLines.push('');
+              allLines.push(`[${item.group}]`);
+              lastGroup = item.group;
+            }
+            let line = `${i + 1}. ${item.label}: ${getStatusBadge(st)}`;
+            if (ans.note && ans.note.trim()) {
+              line += `\n   Catatan: ${ans.note.trim()}`;
+            }
+            allLines.push(line);
+          }
+
+          if (st === 'kurang_baik' || st === 'rusak') {
+            issueLines.push(`• ${item.label} (${getStatusBadge(st)})${ans.note?.trim() ? ' — ' + ans.note.trim() : ''}`);
+          }
+        });
+
+        const detailText = allLines.length
+          ? allLines.join('\n')
+          : (appConfig.detailMode === 'issues_only' ? 'Tidak ada temuan Kurang Baik / Rusak.' : '-');
+        const issueText = issueLines.length ? issueLines.join('\n') : 'Tidak ada temuan bermasalah.';
+
+        const tpl = appConfig.reportTemplate || DEFAULT_CONFIG.reportTemplate;
+        const map = {
+          '{judul_laporan}': (cat.name || 'MAINTENANCE').toUpperCase(),
+          '{kategori}': cat.name || '-',
+          '{tanggal}': formatDateDisplay(data.date),
+          '{jam}': data.time || '-',
+          '{lokasi}': data.location?.trim() || '-',
+          '{teknisi}': data.tech?.trim() || '-',
+          '{shift}': data.shift || '-',
+          '{jumlah_baik}': String(cBaik),
+          '{jumlah_kurang_baik}': String(cKb),
+          '{jumlah_rusak}': String(cRusak),
+          '{detail_poin}': detailText,
+          '{poin_bermasalah}': issueText,
+          '{catatan_umum}': data.generalNote?.trim() || '-',
+          '{jumlah_foto}': String(photoCount)
+        };
+
+        let out = tpl;
+        Object.keys(map).forEach(k => {
+          out = out.split(k).join(map[k]);
+        });
+        return { text: out, stats: { baik: cBaik, kb: cKb, rusak: cRusak, total: items.length } };
+      }
+
+      // Config Persistence & Sync
+      function saveLocalConfig(cfg, dirty = false) {
+        try {
+          localStorage.setItem(KEYS.CONFIG, JSON.stringify(cfg));
+          localStorage.setItem(KEYS.DIRTY, dirty ? '1' : '0');
+        } catch {}
+        isDirty = dirty;
+      }
+
+      function loadLocalConfig() {
+        try {
+          const raw = localStorage.getItem(KEYS.CONFIG);
+          const dirty = localStorage.getItem(KEYS.DIRTY) === '1';
+          if (!raw) return { cfg: null, dirty: false };
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.categories) && parsed.categories.length) {
+            return { cfg: parsed, dirty };
+          }
+        } catch {}
+        return { cfg: null, dirty: false };
+      }
+
+      async function fetchJsonSafe(url, opts = {}, timeoutMs = 4000) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { ...opts, signal: ctrl.signal, cache: 'no-store' });
+          const ctype = res.headers.get('content-type') || '';
+          if (!res.ok) return { ok: false, status: res.status, data: null };
+          if (!ctype.includes('application/json')) return { ok: false, status: res.status, data: null, notJson: true };
+          const data = await res.json();
+          return { ok: true, status: res.status, data };
+        } catch {
+          return { ok: false, status: 0, data: null };
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
+      function isNewerConfig(candidate, current) {
+        if (!candidate) return false;
+        if (!current) return true;
+        const tA = Date.parse(candidate.updatedAt || '') || 0;
+        const tB = Date.parse(current.updatedAt || '') || 0;
+        if (tA && tB && tA !== tB) return tA > tB;
+        return Number(candidate.version || 0) > Number(current.version || 0);
+      }
+
+      function mergeConfig(raw) {
+        const base = clone(DEFAULT_CONFIG);
+        return {
+          ...base,
+          ...raw,
+          categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : base.categories
+        };
+      }
+
+      async function loadConfigOnStartup(forceRemote = false) {
+        const local = loadLocalConfig();
+        if (local.cfg && !forceRemote) {
+          appConfig = mergeConfig(local.cfg);
+          isDirty = local.dirty;
+          configSource = local.dirty ? 'Lokal (belum di-sync)' : 'Cache Perangkat';
+        }
+
+        const isHttp = location.protocol === 'http:' || location.protocol === 'https:';
+        if (!isHttp) {
+          updateSyncUI();
+          return;
+        }
+
+        // 1. Try Netlify Function endpoint if configured
+        const endpoint = (appConfig.syncEndpoint || DEFAULT_CONFIG.syncEndpoint || '').trim();
+        if (endpoint) {
+          const r = await fetchJsonSafe(endpoint);
+          if (r.ok && r.data && r.data.ok) {
+            serverReachable = true;
+            if (r.data.empty === false && r.data.config) {
+              if (forceRemote || !isDirty || isNewerConfig(r.data.config, appConfig)) {
+                appConfig = mergeConfig({ ...r.data.config, syncEndpoint: r.data.config.syncEndpoint || endpoint });
+                saveLocalConfig(appConfig, false);
+                configSource = 'Server Netlify (Blobs)';
+              }
+              updateSyncUI();
+              return;
+            }
+          } else {
+            serverReachable = false;
+          }
+        }
+
+        // 2. Fallback to ./config.json (Netlify Drop update flow)
+        const fileRes = await fetchJsonSafe(`./config.json?ts=${Date.now()}`);
+        if (fileRes.ok && fileRes.data && Array.isArray(fileRes.data.categories)) {
+          if (forceRemote || !local.cfg || (!isDirty && isNewerConfig(fileRes.data, appConfig)) || (isNewerConfig(fileRes.data, appConfig) && !isDirty)) {
+            appConfig = mergeConfig(fileRes.data);
+            saveLocalConfig(appConfig, false);
+            configSource = 'File config.json (Netlify)';
+          } else if (isDirty) {
+            configSource = 'Lokal (belum di-upload)';
+          } else {
+            configSource = 'File config.json (Netlify)';
+          }
+        } else if (!local.cfg) {
+          configSource = 'Bawaan Aplikasi';
+        }
+
+        updateSyncUI();
+      }
+
+      function updateSyncUI() {
+        $('app-title').textContent = appConfig.appName || 'Maintenance Tim Teknisi';
+        document.title = appConfig.appName || 'Maintenance Tim Teknisi';
+        const vLabel = `v${appConfig.version || 1}`;
+        const dot = $('sync-dot');
+        if (isDirty) {
+          dot.className = 'dot warn';
+          $('sync-badge').textContent = `Draft lokal • ${vLabel}`;
+          $('unsynced-banner').classList.remove('hidden');
+        } else if (configSource.includes('Server')) {
+          dot.className = 'dot';
+          $('sync-badge').textContent = `Netlify Sync • ${vLabel}`;
+          $('unsynced-banner').classList.add('hidden');
+        } else if (configSource.includes('config.json')) {
+          dot.className = 'dot';
+          $('sync-badge').textContent = `Siap Pakai • ${vLabel}`;
+          $('unsynced-banner').classList.add('hidden');
+        } else {
+          dot.className = 'dot off';
+          $('sync-badge').textContent = `${configSource} • ${vLabel}`;
+          $('unsynced-banner').classList.add('hidden');
+        }
+
+        if ($('sync-info-source')) {
+          $('sync-info-source').textContent = configSource;
+          $('sync-info-version').textContent = `Versi ${appConfig.version || 1}`;
+          $('sync-info-updated').textContent = formatTimestamp(appConfig.updatedAt);
+          $('sync-info-dirty').textContent = isDirty ? 'Ada perubahan lokal belum di-upload / disimpan ke server' : 'Sudah sinkron';
+        }
+      }
+
+      // Draft persistence
+      function saveDraft() {
+        try {
+          draft.tech = $('inp-tech').value;
+          draft.location = $('inp-location').value;
+          draft.date = $('inp-date').value;
+          draft.time = $('inp-time').value;
+          draft.shift = $('inp-shift').value;
+          draft.generalNote = $('inp-general-note').value;
+          draft.categoryId = activeCategoryId;
+          localStorage.setItem(KEYS.DRAFT, JSON.stringify(draft));
+          if (draft.tech.trim()) localStorage.setItem(KEYS.LAST_TECH, draft.tech.trim());
+        } catch {}
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(KEYS.DRAFT);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              draft = { ...createEmptyDraft(), ...parsed, answers: parsed.answers || {} };
+              if (appConfig.categories.some(c => c.id === draft.categoryId)) {
+                activeCategoryId = draft.categoryId;
+              }
+            }
+          }
+        } catch {}
+      }
+
+      function applyDraftToInputs() {
+        $('inp-tech').value = draft.tech || '';
+        $('inp-location').value = draft.location || '';
+        $('inp-date').value = draft.date || getLocalDateStr();
+        $('inp-time').value = draft.time || getLocalTimeStr();
+        $('inp-shift').value = draft.shift || 'Pagi';
+        $('inp-general-note').value = draft.generalNote || '';
+      }
+
+      // Render Categories
+      function renderCategories() {
+        const grid = $('category-grid');
+        grid.innerHTML = '';
+        appConfig.categories.forEach(cat => {
+          const count = getRenderedChecklist(cat.id).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cat-btn' + (cat.id === activeCategoryId ? ' active' : '') + (cat.id === 'lengkap' ? ' span-full' : '');
+          const pillText = (cat.id === 'lengkap' && appConfig.mergeCompleteCategory)
+            ? `Gabungan • ${count} poin`
+            : `${count} poin`;
+          btn.innerHTML = `
+            <div class="cat-top">
+              <span class="cat-name">${escapeHtml(cat.name)}</span>
+              <span class="cat-pill">${escapeHtml(pillText)}</span>
+            </div>
+            <div class="cat-desc">${escapeHtml(cat.description || '')}</div>
+          `;
+          btn.addEventListener('click', () => {
+            activeCategoryId = cat.id;
+            draft.categoryId = cat.id;
+            saveDraft();
+            renderCategories();
+            renderChecklist();
+            $('report-output').classList.add('hidden');
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // Render Checklist
+      function renderChecklist() {
+        const cat = getCategoryById(activeCategoryId);
+        $('checklist-title').textContent = `Poin Pemeriksaan — ${cat.name}`;
+        const items = getRenderedChecklist(activeCategoryId);
+        const container = $('checklist-container');
+        container.innerHTML = '';
+
+        let lastGroup = null;
+        items.forEach((item, idx) => {
+          if (item.group && item.group !== lastGroup) {
+            const gh = document.createElement('div');
+            gh.className = 'group-header';
+            gh.textContent = item.group;
+            container.appendChild(gh);
+            lastGroup = item.group;
+          }
+
+          const ans = draft.answers[item.key] || { status: '', note: '', showNote: false };
+          const needNote = ans.status === 'kurang_baik' || ans.status === 'rusak';
+          const showNoteBox = needNote || ans.showNote || Boolean(ans.note);
+
+          const card = document.createElement('div');
+          card.className = 'check-item' + (ans.status ? ` st-${ans.status}` : '');
+          card.dataset.key = item.key;
+
+          card.innerHTML = `
+            <div class="check-label">
+              <span class="check-num">${idx + 1}</span>
+              <span>${escapeHtml(item.label)}</span>
+            </div>
+            <div class="cond-group">
+              <button type="button" class="cond-btn baik ${ans.status === 'baik' ? 'selected' : ''}" data-st="baik">Baik</button>
+              <button type="button" class="cond-btn kurang_baik ${ans.status === 'kurang_baik' ? 'selected' : ''}" data-st="kurang_baik">Kurang Baik</button>
+              <button type="button" class="cond-btn rusak ${ans.status === 'rusak' ? 'selected' : ''}" data-st="rusak">Rusak</button>
+            </div>
+            ${!showNoteBox && ans.status === 'baik' ? `<button type="button" class="note-toggle">+ Tambah catatan (opsional)</button>` : ''}
+            <div class="note-box ${showNoteBox ? '' : 'hidden'}">
+              <textarea rows="2" class="note-input" placeholder="${needNote ? 'Wajib jelaskan kondisi / temuan di sini...' : 'Catatan tambahan (opsional)...'}">${escapeHtml(ans.note || '')}</textarea>
+              ${needNote ? `<div class="note-hint ${ans.note && ans.note.trim() ? 'hidden' : ''}">Catatan wajib diisi untuk kondisi ${ans.status === 'rusak' ? 'Rusak' : 'Kurang Baik'}.</div>` : ''}
+            </div>
+          `;
+
+          card.querySelectorAll('.cond-btn').forEach(b => {
+            b.addEventListener('click', () => {
+              const st = b.dataset.st;
+              const prev = draft.answers[item.key] || { status: '', note: '', showNote: false };
+              const nextSt = prev.status === st ? '' : st;
+              draft.answers[item.key] = { ...prev, status: nextSt };
+              saveDraft();
+              renderChecklist();
+              if (nextSt === 'kurang_baik' || nextSt === 'rusak') {
+                const targetTa = container.querySelector(`.check-item[data-key="${CSS.escape(item.key)}"] .note-input`);
+                if (targetTa) targetTa.focus();
+              }
+            });
+          });
+
+          const toggleBtn = card.querySelector('.note-toggle');
+          if (toggleBtn) {
+            toggleBtn.addEventListener('click', () => {
+              const prev = draft.answers[item.key] || { status: 'baik', note: '', showNote: false };
+              draft.answers[item.key] = { ...prev, showNote: true };
+              saveDraft();
+              renderChecklist();
+              const targetTa = container.querySelector(`.check-item[data-key="${CSS.escape(item.key)}"] .note-input`);
+              if (targetTa) targetTa.focus();
+            });
+          }
+
+          const noteInput = card.querySelector('.note-input');
+          if (noteInput) {
+            noteInput.addEventListener('input', () => {
+              const prev = draft.answers[item.key] || { status: '', note: '', showNote: true };
+              draft.answers[item.key] = { ...prev, note: noteInput.value };
+              if (noteInput.value.trim()) {
+                noteInput.classList.remove('input-error');
+                card.classList.remove('invalid');
+                const hint = card.querySelector('.note-hint');
+                if (hint) hint.classList.add('hidden');
+              } else if (prev.status === 'kurang_baik' || prev.status === 'rusak') {
+                const hint = card.querySelector('.note-hint');
+                if (hint) hint.classList.remove('hidden');
+              }
+              saveDraft();
+            });
+          }
+
+          container.appendChild(card);
+        });
+
+        updateStats();
+      }
+
+      function updateStats() {
+        const items = getRenderedChecklist(activeCategoryId);
+        let done = 0, baik = 0, kb = 0, rusak = 0;
+        items.forEach(it => {
+          const st = draft.answers[it.key]?.status || '';
+          if (st) done++;
+          if (st === 'baik') baik++;
+          else if (st === 'kurang_baik') kb++;
+          else if (st === 'rusak') rusak++;
+        });
+        const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+        $('progress-fill').style.width = `${pct}%`;
+        $('stat-done').textContent = `${done} / ${items.length} terisi`;
+        $('stat-baik').textContent = `Baik: ${baik}`;
+        $('stat-kb').textContent = `Kurang Baik: ${kb}`;
+        $('stat-rusak').textContent = `Rusak: ${rusak}`;
+      }
+
+      // Photo Compression via Canvas
+      async function compressImage(file) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          const objUrl = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            const maxDim = 1280;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(blob => {
+              if (!blob) return reject(new Error('Gagal kompres foto'));
+              const reader = new FileReader();
+              reader.onload = () => resolve({
+                blob,
+                dataUrl: reader.result,
+                sizeKB: Math.max(1, Math.round(blob.size / 1024))
+              });
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            }, 'image/jpeg', 0.75);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            reject(new Error('File bukan gambar valid'));
+          };
+          img.src = objUrl;
+        });
+      }
+
+      async function handleFilesSelected(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+        if (!files.length) return;
+        $('photo-status').textContent = `Mengompres ${files.length} foto...`;
+        let added = 0;
+        for (const f of files) {
+          try {
+            const res = await compressImage(f);
+            photos.push({
+              id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+              name: `maintenance_${photos.length + 1}.jpg`,
+              blob: res.blob,
+              dataUrl: res.dataUrl,
+              sizeKB: res.sizeKB,
+              caption: ''
+            });
+            added++;
+          } catch {}
+        }
+        $('photo-status').textContent = '';
+        renderPhotos();
+        if (added) showToast(`${added} foto ditambahkan & dikompres`, 'ok');
+      }
+
+      function renderPhotos() {
+        const totalKB = photos.reduce((a, b) => a + (b.sizeKB || 0), 0);
+        $('photo-count-chip').textContent = `${photos.length} foto` + (totalKB ? ` • ${(totalKB / 1024).toFixed(2)} MB` : '');
+        const grid = $('photo-grid');
+        grid.innerHTML = '';
+        photos.forEach((p, idx) => {
+          const card = document.createElement('div');
+          card.className = 'photo-card';
+          card.innerHTML = `
+            <div class="photo-thumb-wrap">
+              <img src="${p.dataUrl}" alt="Foto ${idx + 1}" />
+              <button type="button" class="photo-del" aria-label="Hapus foto">&times;</button>
+            </div>
+            <div class="photo-meta">
+              <input type="text" placeholder="Keterangan foto ${idx + 1}" value="${escapeHtml(p.caption)}" />
+              <div class="photo-size">Foto ${idx + 1} • ${p.sizeKB} KB</div>
+            </div>
+          `;
+          card.querySelector('img').addEventListener('click', () => {
+            $('lightbox-img').src = p.dataUrl;
+            $('lightbox-cap').textContent = p.caption || `Foto dokumentasi #${idx + 1}`;
+            $('lightbox').classList.add('open');
+          });
+          card.querySelector('.photo-del').addEventListener('click', e => {
+            e.stopPropagation();
+            photos = photos.filter(x => x.id !== p.id);
+            renderPhotos();
+          });
+          card.querySelector('input').addEventListener('input', e => {
+            p.caption = e.target.value;
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      // Validation & Generate Report
+      function validateAndScroll() {
+        $('inp-tech').classList.remove('input-error');
+        $('inp-location').classList.remove('input-error');
+        document.querySelectorAll('.check-item.invalid').forEach(el => el.classList.remove('invalid'));
+        document.querySelectorAll('.note-input.input-error').forEach(el => el.classList.remove('input-error'));
+
+        const tech = $('inp-tech').value.trim();
+        if (!tech) {
+          $('inp-tech').classList.add('input-error');
+          $('inp-tech').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('inp-tech').focus();
+          showToast('Nama teknisi wajib diisi.', 'err');
+          return false;
+        }
+        const loc = $('inp-location').value.trim();
+        if (!loc) {
+          $('inp-location').classList.add('input-error');
+          $('inp-location').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          $('inp-location').focus();
+          showToast('Lokasi / site wajib diisi.', 'err');
+          return false;
+        }
+
+        const items = getRenderedChecklist(activeCategoryId);
+        // Check mandatory notes first
+        for (const it of items) {
+          const ans = draft.answers[it.key] || {};
+          if ((ans.status === 'kurang_baik' || ans.status === 'rusak') && (!ans.note || !ans.note.trim())) {
+            const el = document.querySelector(`.check-item[data-key="${CSS.escape(it.key)}"]`);
+            if (el) {
+              el.classList.add('invalid');
+              const ta = el.querySelector('.note-input');
+              if (ta) { ta.classList.add('input-error'); ta.focus(); }
+              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast(`Wajib isi catatan untuk: "${it.label}"`, 'err');
+            return false;
+          }
+        }
+
+        // Check unanswered items
+        const unanswered = items.filter(it => !(draft.answers[it.key]?.status));
+        if (unanswered.length > 0) {
+          const first = unanswered[0];
+          const el = document.querySelector(`.check-item[data-key="${CSS.escape(first.key)}"]`);
+          if (el) {
+            el.classList.add('invalid');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          showToast(`Masih ada ${unanswered.length} poin belum dipilih kondisinya.`, 'err');
+          return false;
+        }
+
+        return true;
+      }
+
+      function saveHistoryEntry(text, stats) {
+        const cat = getCategoryById(activeCategoryId);
+        const entry = {
+          id: `${Date.now()}`,
+          createdAt: new Date().toISOString(),
+          categoryName: cat.name,
+          tech: draft.tech,
+          location: draft.location,
+          date: draft.date,
+          time: draft.time,
+          shift: draft.shift,
+          stats,
+          photoCount: photos.length,
+          text
+        };
+        historyItems.unshift(entry);
+        if (historyItems.length > 50) historyItems = historyItems.slice(0, 50);
+        try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyItems)); } catch {}
+        renderHistory();
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(KEYS.HISTORY);
+          historyItems = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(historyItems)) historyItems = [];
+        } catch { historyItems = []; }
+        renderHistory();
+      }
+
+      function renderHistory() {
+        const count = historyItems.length;
+        ['hist-badge-desk', 'hist-badge-mob'].forEach(id => {
+          const b = $(id);
+          b.textContent = String(count);
+          b.classList.toggle('hidden', count === 0);
+        });
+
+        const list = $('history-list');
+        if (!count) {
+          list.innerHTML = `<div class="empty">Belum ada riwayat laporan di perangkat ini.</div>`;
+          return;
+        }
+        list.innerHTML = '';
+        historyItems.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'history-item';
+          div.innerHTML = `
+            <div class="history-top">
+              <div>
+                <div class="history-title">${escapeHtml(item.categoryName)} — ${escapeHtml(item.location)}</div>
+                <div class="history-meta">${escapeHtml(formatDateDisplay(item.date))} ${escapeHtml(item.time || '')} • ${escapeHtml(item.tech)} • ${item.photoCount || 0} foto</div>
+              </div>
+              <button class="icon-btn del" title="Hapus laporan">&times;</button>
+            </div>
+            <div class="chips" style="margin-bottom:9px;">
+              <span class="chip ok">Baik: ${item.stats?.baik ?? 0}</span>
+              <span class="chip warn">Kurang Baik: ${item.stats?.kb ?? 0}</span>
+              <span class="chip bad">Rusak: ${item.stats?.rusak ?? 0}</span>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-sm btn-wa btn-hist-wa">Kirim WA</button>
+              <button class="btn btn-sm btn-hist-copy">Salin Teks</button>
+            </div>
+          `;
+          div.querySelector('.del').addEventListener('click', () => {
+            historyItems = historyItems.filter(x => x.id !== item.id);
+            try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyItems)); } catch {}
+            renderHistory();
+          });
+          div.querySelector('.btn-hist-wa').addEventListener('click', () => openWhatsApp(item.text));
+          div.querySelector('.btn-hist-copy').addEventListener('click', () => copyText(item.text));
+          list.appendChild(div);
+        });
+      }
+
+      function openWhatsApp(text) {
+        const phone = normalizePhone(appConfig.defaultWaNumber);
+        const enc = encodeURIComponent(text);
+        const url = phone ? `https://wa.me/${phone}?text=${enc}` : `https://wa.me/?text=${enc}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Teks laporan disalin.', 'ok');
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); document.body.removeChild(ta);
+          showToast('Teks laporan disalin.', 'ok');
+        }
+      }
+
+      function downloadAllPhotos() {
+        if (!photos.length) { showToast('Belum ada foto untuk diunduh.'); return; }
+        photos.forEach((p, idx) => {
+          const a = document.createElement('a');
+          a.href = p.dataUrl;
+          a.download = `maintenance_${draft.date || 'foto'}_${idx + 1}.jpg`;
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        });
+        showToast(`Mengunduh ${photos.length} foto...`, 'ok');
+      }
+
+      async function sharePhotosAndText(text) {
+        if (!photos.length) {
+          openWhatsApp(text);
+          return;
+        }
+        const files = photos.map((p, idx) => new File(
+          [p.blob],
+          `maintenance_${draft.date || 'foto'}_${idx + 1}.jpg`,
+          { type: 'image/jpeg' }
+        ));
+        if (navigator.canShare && navigator.canShare({ files })) {
+          try {
+            await navigator.share({ files, text, title: appConfig.appName });
+            showToast('Berhasil dibuka di menu berbagi.', 'ok');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        await copyText(text);
+        downloadAllPhotos();
+        showToast('Browser tidak mendukung lampiran otomatis. Teks disalin & foto diunduh.', 'err');
+      }
+
+      // Tabs
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        $(`tab-${tabName}`).classList.add('active');
+        document.querySelectorAll('[data-tab]').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (tabName === 'admin' && adminUnlocked) renderAdminAll();
+      }
+
+      // Admin Functions
+      async function unlockAdmin() {
+        const pin = $('inp-admin-pin').value.trim();
+        if (!pin) { showToast('Masukkan PIN terlebih dahulu.', 'err'); return; }
+
+        const endpoint = (appConfig.syncEndpoint || '').trim();
+        if (endpoint && (location.protocol === 'http:' || location.protocol === 'https:')) {
+          const r = await fetchJsonSafe(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': pin },
+            body: JSON.stringify({ action: 'verify', pin })
+          }, 4000);
+          if (r.ok && r.data && r.data.ok) {
+            serverReachable = true;
+            sessionPin = pin;
+            adminUnlocked = true;
+            $('pin-env-note').textContent = r.data.pinManagedByEnv
+              ? 'Catatan: PIN Admin saat ini dikunci oleh Environment Variable ADMIN_PIN di dashboard Netlify.'
+              : 'PIN disimpan di server Netlify Blobs dan dapat diganti dari sini.';
+            showAdminPanel();
+            return;
+          }
+          if (r.status === 401) {
+            showToast(r.data?.error || 'PIN Admin salah.', 'err');
+            return;
+          }
+          // Otherwise endpoint unreachable/static mode -> fallback local check
+        }
+
+        const expected = String(appConfig.adminPin || '1234');
+        if (pin !== expected) {
+          showToast('PIN Admin salah.', 'err');
+          return;
+        }
+        sessionPin = pin;
+        adminUnlocked = true;
+        showAdminPanel();
+      }
+
+      function showAdminPanel() {
+        $('inp-admin-pin').value = '';
+        $('admin-lock-card').classList.add('hidden');
+        $('admin-panel-card').classList.remove('hidden');
+        renderAdminAll();
+        showToast('Menu Admin terbuka.', 'ok');
+      }
+
+      function renderAdminAll() {
+        const sel = $('adm-cat-select');
+        sel.innerHTML = '';
+        appConfig.categories.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id; opt.textContent = c.name;
+          sel.appendChild(opt);
+        });
+        if (!appConfig.categories.some(c => c.id === adminCategoryId)) {
+          adminCategoryId = appConfig.categories[0].id;
+        }
+        sel.value = adminCategoryId;
+        loadAdminCategoryEditor();
+
+        // Template subtab
+        $('adm-app-name').value = appConfig.appName || '';
+        $('adm-wa-number').value = appConfig.defaultWaNumber || '';
+        $('adm-detail-mode').value = appConfig.detailMode || 'all';
+        $('adm-icon-style').value = appConfig.iconStyle || 'emoji';
+        $('adm-template').value = appConfig.reportTemplate || DEFAULT_CONFIG.reportTemplate;
+        renderAdminTemplatePreview();
+
+        // Sync subtab
+        $('adm-sync-endpoint').value = appConfig.syncEndpoint || '';
+        updateSyncUI();
+      }
+
+      function loadAdminCategoryEditor() {
+        const cat = getCategoryById(adminCategoryId);
+        const isLengkap = cat.id === 'lengkap';
+        $('adm-merge-wrap').classList.toggle('hidden', !isLengkap);
+        $('adm-merge-toggle').checked = Boolean(appConfig.mergeCompleteCategory);
+        $('adm-points-editor').classList.toggle('hidden', isLengkap && appConfig.mergeCompleteCategory);
+        adminEditingItems = [...(cat.items || [])];
+        renderAdminItemsList();
+      }
+
+      function renderAdminItemsList() {
+        const list = $('adm-items-list');
+        if (!adminEditingItems.length) {
+          list.innerHTML = `<div class="empty">Belum ada poin di kategori ini. Tambahkan poin di atas.</div>`;
+          return;
+        }
+        list.innerHTML = '';
+        adminEditingItems.forEach((label, idx) => {
+          const row = document.createElement('div');
+          row.className = 'admin-item-row';
+          row.innerHTML = `
+            <span class="check-num">${idx + 1}</span>
+            <input type="text" value="${escapeHtml(label)}" />
+            <button type="button" class="icon-btn up" title="Naik" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="icon-btn down" title="Turun" ${idx === adminEditingItems.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="icon-btn del" title="Hapus">&times;</button>
+          `;
+          row.querySelector('input').addEventListener('input', e => {
+            adminEditingItems[idx] = e.target.value;
+          });
+          row.querySelector('.up').addEventListener('click', () => {
+            if (idx === 0) return;
+            [adminEditingItems[idx - 1], adminEditingItems[idx]] = [adminEditingItems[idx], adminEditingItems[idx - 1]];
+            renderAdminItemsList();
+          });
+          row.querySelector('.down').addEventListener('click', () => {
+            if (idx >= adminEditingItems.length - 1) return;
+            [adminEditingItems[idx + 1], adminEditingItems[idx]] = [adminEditingItems[idx], adminEditingItems[idx + 1]];
+            renderAdminItemsList();
+          });
+          row.querySelector('.del').addEventListener('click', () => {
+            adminEditingItems.splice(idx, 1);
+            renderAdminItemsList();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function bumpConfigVersion() {
+        appConfig.version = Number(appConfig.version || 0) + 1;
+        appConfig.updatedAt = new Date().toISOString();
+      }
+
+      function renderAdminTemplatePreview() {
+        const tempCfg = {
+          ...appConfig,
+          detailMode: $('adm-detail-mode').value,
+          iconStyle: $('adm-icon-style').value,
+          reportTemplate: $('adm-template').value
+        };
+        const prevCfg = appConfig;
+        appConfig = tempCfg;
+        const sample = buildReportText({
+          categoryId: 'manless',
+          date: getLocalDateStr(),
+          time: getLocalTimeStr(),
+          location: 'Area Parkir Utama',
+          tech: 'Tim Teknisi',
+          shift: 'Pagi',
+          generalNote: 'Perlu stok kertas cadangan di pos 1.',
+          answers: {}
+        }, 3, true);
+        appConfig = prevCfg;
+        $('adm-template-preview').textContent = sample.text;
+      }
+
+      async function pushConfigToNetlify(newPin = '') {
+        const endpoint = ($('adm-sync-endpoint').value || appConfig.syncEndpoint || '').trim();
+        if (!endpoint) {
+          showToast('Endpoint kosong. Gunakan tombol Export config.json untuk mode Drag & Drop.', 'err');
+          return;
+        }
+        appConfig.syncEndpoint = endpoint;
+        const btn = $('btn-sync-push');
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+        try {
+          const payload = { config: appConfig, pin: sessionPin };
+          if (newPin) payload.newPin = newPin;
+          const r = await fetchJsonSafe(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Pin': sessionPin },
+            body: JSON.stringify(payload)
+          }, 8000);
+          if (r.ok && r.data && r.data.ok) {
+            serverReachable = true;
+            if (newPin && !r.data.pinManagedByEnv) sessionPin = newPin;
+            if (r.data.config) {
+              appConfig = mergeConfig({ ...r.data.config, syncEndpoint: endpoint, adminPin: newPin && !r.data.pinManagedByEnv ? newPin : appConfig.adminPin });
+            }
+            saveLocalConfig(appConfig, false);
+            configSource = 'Server Netlify (Blobs)';
+            updateSyncUI();
+            renderCategories();
+            renderChecklist();
+            showToast(r.data.message || 'Konfigurasi tersimpan di server Netlify!', 'ok');
+          } else if (r.notJson || r.status === 404) {
+            showToast('Netlify Function belum aktif di site ini. Gunakan Export config.json atau deploy paket Full Sync.', 'err');
+          } else {
+            showToast(r.data?.error || 'Gagal menyimpan ke server Netlify.', 'err');
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Simpan ke Server Netlify';
+        }
+      }
+
+      function exportConfigJson() {
+        const out = clone(appConfig);
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'config.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('config.json diunduh. Timpa file lama lalu upload ulang ke Netlify.', 'ok');
+      }
+
+      // Bind Events
+      function bindEvents() {
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+        $('btn-go-sync').addEventListener('click', () => {
+          switchTab('admin');
+          if (adminUnlocked) {
+            document.querySelector('[data-subtab="sync"]').click();
+          }
+        });
+
+        ['inp-tech', 'inp-location', 'inp-date', 'inp-time', 'inp-shift', 'inp-general-note'].forEach(id => {
+          $(id).addEventListener('input', () => {
+            $(id).classList.remove('input-error');
+            saveDraft();
+          });
+        });
+
+        $('btn-reset-draft').addEventListener('click', () => {
+          if (!confirm('Buat laporan baru? Isi checklist dan foto saat ini akan dikosongkan.')) return;
+          draft = createEmptyDraft();
+          draft.categoryId = activeCategoryId;
+          photos = [];
+          generatedReport = '';
+          $('report-output').classList.add('hidden');
+          saveDraft();
+          applyDraftToInputs();
+          renderChecklist();
+          renderPhotos();
+          showToast('Form laporan direset.', 'ok');
+        });
+
+        $('btn-all-baik').addEventListener('click', () => {
+          const items = getRenderedChecklist(activeCategoryId);
+          const hasNotes = items.some(it => draft.answers[it.key]?.status === 'kurang_baik' || draft.answers[it.key]?.status === 'rusak');
+          if (hasNotes && !confirm('Beberapa poin sudah berstatus Kurang Baik / Rusak. Ubah semua menjadi Baik?')) return;
+          items.forEach(it => {
+            draft.answers[it.key] = { status: 'baik', note: '', showNote: false };
+          });
+          saveDraft();
+          renderChecklist();
+          showToast('Semua poin ditandai Baik.', 'ok');
+        });
+
+        // Photos
+        $('btn-camera').addEventListener('click', () => $('file-camera').click());
+        $('btn-gallery').addEventListener('click', () => $('file-gallery').click());
+        $('file-camera').addEventListener('change', e => { handleFilesSelected(e.target.files); e.target.value = ''; });
+        $('file-gallery').addEventListener('change', e => { handleFilesSelected(e.target.files); e.target.value = ''; });
+
+        // Lightbox
+        $('lightbox-close').addEventListener('click', () => $('lightbox').classList.remove('open'));
+        $('lightbox').addEventListener('click', e => { if (e.target === $('lightbox')) $('lightbox').classList.remove('open'); });
+
+        // Generate & Send
+        $('btn-generate').addEventListener('click', () => {
+          saveDraft();
+          if (!validateAndScroll()) return;
+          const res = buildReportText(draft, photos.length);
+          generatedReport = res.text;
+          $('txt-report-preview').value = generatedReport;
+          $('report-output').classList.remove('hidden');
+          saveHistoryEntry(generatedReport, res.stats);
+          $('report-output').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          showToast('Laporan siap dikirim & disimpan ke Riwayat.', 'ok');
+        });
+        $('btn-refresh-preview').addEventListener('click', () => {
+          const res = buildReportText(draft, photos.length);
+          $('txt-report-preview').value = res.text;
+          showToast('Preview diperbarui dari template.');
+        });
+        $('btn-wa-text').addEventListener('click', () => openWhatsApp($('txt-report-preview').value));
+        $('btn-wa-share').addEventListener('click', () => sharePhotosAndText($('txt-report-preview').value));
+        $('btn-copy').addEventListener('click', () => copyText($('txt-report-preview').value));
+        $('btn-dl-photos').addEventListener('click', downloadAllPhotos);
+
+        // History
+        $('btn-clear-history').addEventListener('click', () => {
+          if (!historyItems.length) return;
+          if (!confirm('Hapus semua riwayat laporan di perangkat ini?')) return;
+          historyItems = [];
+          try { localStorage.removeItem(KEYS.HISTORY); } catch {}
+          renderHistory();
+          showToast('Riwayat dihapus.');
+        });
+
+        // Admin Auth
+        $('btn-admin-unlock').addEventListener('click', unlockAdmin);
+        $('inp-admin-pin').addEventListener('keydown', e => { if (e.key === 'Enter') unlockAdmin(); });
+        $('btn-admin-lock').addEventListener('click', () => {
+          adminUnlocked = false; sessionPin = '';
+          $('admin-panel-card').classList.add('hidden');
+          $('admin-lock-card').classList.remove('hidden');
+        });
+
+        // Admin Subtabs
+        document.querySelectorAll('.subtab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.subtab').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            ['points', 'template', 'sync'].forEach(k => {
+              $(`subtab-${k}`).classList.toggle('hidden', k !== btn.dataset.subtab);
+            });
+            if (btn.dataset.subtab === 'sync') updateSyncUI();
+            if (btn.dataset.subtab === 'template') renderAdminTemplatePreview();
+          });
+        });
+
+        // Admin Points
+        $('adm-cat-select').addEventListener('change', e => {
+          adminCategoryId = e.target.value;
+          loadAdminCategoryEditor();
+        });
+        $('adm-merge-toggle').addEventListener('change', e => {
+          appConfig.mergeCompleteCategory = e.target.checked;
+          $('adm-points-editor').classList.toggle('hidden', e.target.checked);
+        });
+        $('adm-add-item').addEventListener('click', () => {
+          const val = $('adm-new-item').value.trim();
+          if (!val) return;
+          adminEditingItems.push(val);
+          $('adm-new-item').value = '';
+          renderAdminItemsList();
+        });
+        $('adm-new-item').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('adm-add-item').click(); } });
+
+        $('btn-save-points').addEventListener('click', () => {
+          const cat = getCategoryById(adminCategoryId);
+          cat.items = adminEditingItems.map(s => s.trim()).filter(Boolean);
+          bumpConfigVersion();
+          saveLocalConfig(appConfig, true);
+          renderCategories();
+          renderChecklist();
+          updateSyncUI();
+          showToast('Poin disimpan lokal. Jangan lupa Export config.json / Simpan ke Server.', 'ok');
+        });
+
+        $('btn-reset-cat-default').addEventListener('click', () => {
+          const defCat = DEFAULT_CONFIG.categories.find(c => c.id === adminCategoryId);
+          if (!defCat || !confirm(`Reset poin "${defCat.name}" ke standar awal?`)) return;
+          adminEditingItems = [...defCat.items];
+          renderAdminItemsList();
+        });
+
+        // Admin Template
+        const chipsWrap = $('var-chips');
+        TEMPLATE_VARS.forEach(v => {
+          const btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 'var-chip'; btn.textContent = v;
+          btn.addEventListener('click', () => {
+            const ta = $('adm-template');
+            const start = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? ta.value.length;
+            ta.value = ta.value.slice(0, start) + v + ta.value.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + v.length;
+            renderAdminTemplatePreview();
+          });
+          chipsWrap.appendChild(btn);
+        });
+        ['adm-template', 'adm-detail-mode', 'adm-icon-style'].forEach(id => {
+          $(id).addEventListener('input', renderAdminTemplatePreview);
+          $(id).addEventListener('change', renderAdminTemplatePreview);
+        });
+        $('btn-save-template').addEventListener('click', () => {
+          appConfig.appName = $('adm-app-name').value.trim() || 'Maintenance Tim Teknisi';
+          appConfig.defaultWaNumber = normalizePhone($('adm-wa-number').value);
+          appConfig.detailMode = $('adm-detail-mode').value;
+          appConfig.iconStyle = $('adm-icon-style').value;
+          appConfig.reportTemplate = $('adm-template').value;
+          bumpConfigVersion();
+          saveLocalConfig(appConfig, true);
+          updateSyncUI();
+          showToast('Format laporan disimpan lokal. Export / Simpan ke Server agar dipakai semua teknisi.', 'ok');
+        });
+        $('btn-reset-template').addEventListener('click', () => {
+          $('adm-template').value = DEFAULT_CONFIG.reportTemplate;
+          $('adm-detail-mode').value = 'all';
+          $('adm-icon-style').value = 'emoji';
+          renderAdminTemplatePreview();
+        });
+
+        // Admin Sync
+        $('adm-sync-endpoint').addEventListener('input', e => {
+          appConfig.syncEndpoint = e.target.value.trim();
+        });
+        $('btn-sync-push').addEventListener('click', () => pushConfigToNetlify());
+        $('btn-sync-pull').addEventListener('click', async () => {
+          await loadConfigOnStartup(true);
+          renderCategories();
+          renderChecklist();
+          renderAdminAll();
+          showToast(`Konfigurasi dimuat ulang (${configSource}).`, 'ok');
+        });
+        $('btn-export-config').addEventListener('click', exportConfigJson);
+        $('btn-import-config').addEventListener('click', () => $('file-import-config').click());
+        $('file-import-config').addEventListener('change', async e => {
+          const f = e.target.files?.[0]; e.target.value = '';
+          if (!f) return;
+          try {
+            const text = await f.text();
+            const parsed = JSON.parse(text);
+            if (!Array.isArray(parsed.categories) || !parsed.categories.length) {
+              throw new Error('Format categories tidak valid');
+            }
+            appConfig = mergeConfig(parsed);
+            saveLocalConfig(appConfig, true);
+            renderCategories();
+            renderChecklist();
+            renderAdminAll();
+            showToast('config.json berhasil diimport!', 'ok');
+          } catch (err) {
+            showToast('File JSON tidak valid: ' + err.message, 'err');
+          }
+        });
+
+        $('btn-change-pin').addEventListener('click', async () => {
+          const np = $('adm-new-pin').value.trim();
+          if (np.length < 4) { showToast('PIN minimal 4 karakter.', 'err'); return; }
+          appConfig.adminPin = np;
+          sessionPin = np;
+          bumpConfigVersion();
+          saveLocalConfig(appConfig, true);
+          $('adm-new-pin').value = '';
+          updateSyncUI();
+          if ((appConfig.syncEndpoint || '').trim()) {
+            await pushConfigToNetlify(np);
+          } else {
+            showToast('PIN baru disimpan lokal. Export & upload ulang config.json ke Netlify.', 'ok');
+          }
+        });
+      }
+
+      // Init
+      async function init() {
+        loadDraft();
+        loadHistory();
+        applyDraftToInputs();
+        renderCategories();
+        renderChecklist();
+        renderPhotos();
+        bindEvents();
+        await loadConfigOnStartup(false);
+        if (!appConfig.categories.some(c => c.id === activeCategoryId)) {
+          activeCategoryId = appConfig.categories[0].id;
+        }
+        renderCategories();
+        renderChecklist();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

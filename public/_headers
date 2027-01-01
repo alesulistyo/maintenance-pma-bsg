@@ -1,0 +1,10 @@
+/config.json
+  Cache-Control: no-store, no-cache, must-revalidate
+  Pragma: no-cache
+  Expires: 0
+
+/index.html
+  Cache-Control: no-cache
+
+/
+  Cache-Control: no-cache

@@ -1,0 +1,41 @@
+PANDUAN DEPLOY KE NETLIFY (MODE FULL SYNC OTOMATIS — NETLIFY FUNCTIONS + BLOBS)
+================================================================================
+
+Isi project ini:
+- netlify.toml                   (command = "" & publish = "public" — bebas error Hugo!)
+- package.json                   (dependency @netlify/blobs)
+- netlify/functions/config.mjs   (API GET/PUT/POST untuk simpan config ke Netlify Blobs)
+- public/index.html              (Webapp maintenance dengan endpoint sync aktif)
+- public/config.json             (Konfigurasi awal / fallback)
+- public/_headers                (No-cache untuk config.json)
+- public/icon.svg
+- public/manifest.webmanifest
+
+Catatan penting:
+Mode Netlify Functions TIDAK bisa diaktifkan lewat Drag & Drop statis biasa.
+Gunakan salah satu cara di bawah ini:
+
+CARA A — VIA GITHUB (Disarankan)
+1. Upload seluruh isi folder ini ke repository baru di GitHub.
+2. Di dashboard Netlify, tambahkan situs baru dari GitHub repository tersebut.
+3. Build settings otomatis terbaca dari netlify.toml:
+   - Build command : (kosong)
+   - Publish dir   : public
+   - Functions dir : netlify/functions
+4. (Opsional) Tambahkan Environment Variable bernama ADMIN_PIN di pengaturan situs Netlify
+   jika ingin mengunci PIN Admin dari server (default bila kosong: 1234).
+5. Deploy!
+
+CARA B — VIA NETLIFY CLI
+1. Pastikan Node.js (>=18) terpasang.
+2. Di terminal dalam folder hasil ekstrak, jalankan:
+   npm install
+   npx netlify-cli login
+   npx netlify-cli init
+   npx netlify-cli deploy --prod
+
+CARA UPDATE KONFIGURASI:
+1. Buka website -> tab Admin (PIN default: 1234).
+2. Ubah poin atau format laporan -> klik Simpan.
+3. Buka sub-tab "Simpan & Netlify" -> klik "Simpan ke Server Netlify".
+4. Perubahan langsung tersimpan permanen di Netlify Blobs dan otomatis tampil di semua HP teknisi.

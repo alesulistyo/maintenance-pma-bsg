@@ -1,0 +1,93 @@
+{
+  "appName": "Maintenance Tim Teknisi",
+  "version": 1,
+  "updatedAt": "2027-01-01T00:00:00.000Z",
+  "adminPin": "1234",
+  "syncEndpoint": "/.netlify/functions/config",
+  "defaultWaNumber": "",
+  "mergeCompleteCategory": true,
+  "detailMode": "all",
+  "iconStyle": "emoji",
+  "reportTemplate": "*LAPORAN {judul_laporan}*\nKategori: {kategori}\nTanggal: {tanggal} | Jam: {jam}\nLokasi: {lokasi}\nTeknisi: {teknisi}\nShift: {shift}\n\n*Ringkasan Kondisi*\n• Baik: {jumlah_baik}\n• Kurang Baik: {jumlah_kurang_baik}\n• Rusak: {jumlah_rusak}\n\n*Detail Pemeriksaan*\n{detail_poin}\n\n*Catatan Umum*\n{catatan_umum}\n\nFoto Dokumentasi: {jumlah_foto} foto",
+  "categories": [
+    {
+      "id": "manless",
+      "name": "Maintenance Manless",
+      "shortName": "Manless",
+      "description": "Kiosk tiket, scanner, printer, intercom & kamera manless",
+      "items": [
+        "Kondisi fisik & kebersihan bodi kiosk manless",
+        "Tombol tiket / push button sentuh",
+        "Printer thermal & auto cutter kertas",
+        "Scanner barcode / QR / RFID reader",
+        "Layar LCD / display & touchscreen",
+        "Speaker, mikrofon & tombol intercom operator",
+        "Kamera LPR / capture pengendara",
+        "Kabel power, LAN, adaptor & UPS internal",
+        "Ketersediaan stok kertas tiket thermal"
+      ]
+    },
+    {
+      "id": "pos",
+      "name": "Maintenance POS",
+      "shortName": "POS",
+      "description": "Perangkat booth pos keluar, scanner, cash drawer & jaringan",
+      "items": [
+        "Kondisi fisik booth / meja pos & pencahayaan",
+        "Printer struk / thermal POS",
+        "Barcode scanner / reader QRIS & kartu",
+        "Laci uang (cash drawer) & mekanisme pengunci",
+        "Tombol kontrol manual buka/tutup palang",
+        "Switch / hub jaringan LAN & kabel UTP",
+        "Intercom / HT komunikasi pos ke pusat",
+        "UPS / stabilizer & instalasi kelistrikan pos",
+        "Kebersihan area pos & ventilasi perangkat"
+      ]
+    },
+    {
+      "id": "pc-server-kasir",
+      "name": "Maintenance PC Server & Kasir",
+      "shortName": "PC Server & Kasir",
+      "description": "Kesehatan OS, database, jaringan, UPS & perangkat kasir",
+      "items": [
+        "Performa CPU/RAM, OS & ruang kosong HDD/SSD",
+        "Status layanan aplikasi parkir & database server",
+        "Backup data harian & pengecekan log transaksi",
+        "Koneksi jaringan LAN/WAN, IP & akses remote",
+        "Kebersihan casing, kipas & suhu PC / server",
+        "Kondisi monitor, keyboard & mouse kasir",
+        "Status UPS, baterai & kelistrikan rak server",
+        "Sinkronisasi jam & tanggal sistem",
+        "Kerapian kabel & keamanan akses ruangan server"
+      ]
+    },
+    {
+      "id": "barrier-gate",
+      "name": "Maintenance Barrier Gate",
+      "shortName": "Barrier Gate",
+      "description": "Housing, palang, motor, loop detector & sensor anti-tabrak",
+      "items": [
+        "Kondisi fisik housing, kunci & cat barrier gate",
+        "Kondisi palang (boom arm), reflektor & karet pelindung",
+        "Motor penggerak, gearbox, per/pegas & suara operasi",
+        "Sensor loop detector (in/out) & sensitivitas",
+        "Sensor photocell / anti-tabrak (safety beam)",
+        "Board controller, relay & terminal kabel",
+        "Respon buka/tutup otomatis & tombol manual",
+        "Lampu indikator LED pada palang / traffic light",
+        "Kekencangan baut mounting & fondasi barrier gate"
+      ]
+    },
+    {
+      "id": "lengkap",
+      "name": "Maintenance Lengkap",
+      "shortName": "Lengkap",
+      "description": "Pemeriksaan menyeluruh semua unit (otomatis gabungan 4 kategori)",
+      "items": [
+        "Pengecekan menyeluruh kesiapan operasional seluruh perangkat",
+        "Uji simulasi kendaraan masuk hingga keluar (end-to-end)",
+        "Pengecekan kerapian kabel & instalasi listrik utama"
+      ]
+    }
+  ]
+}

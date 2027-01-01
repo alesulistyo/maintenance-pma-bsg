@@ -1,0 +1,13 @@
+{
+  "name": "maintenance-tim-teknisi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Webapp checklist maintenance teknisi dengan sinkronisasi konfigurasi Netlify Blobs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@netlify/blobs": "latest"
+  }
+}
